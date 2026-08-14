@@ -1,0 +1,3264 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ABCGame — Lobby Kasino</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --color-primary-text: #171921;
+    --color-primary-brand: #0161DA;
+    --color-bg: #F7F8FA;
+    --color-surface: #FFFFFF;
+    --color-surface-light: #F3F4F8;
+    --color-elevated: #ECF4FF;
+    --color-border: #E6E8EF;
+    --color-border-mid: #CACDD7;
+    --color-text-secondary: #6F7383;
+    --color-text-tertiary: #A7ACBB;
+    --color-link: #0000EE;
+    --color-error: #FD213A;
+    --color-success: #26B94C;
+    --shadow-raised: rgba(9,10,11,0.05) 0px 1px 4px 0px;
+    --shadow-elevated: rgba(9,10,11,0.08) 0px 2px 6px 0px;
+    --radius-card: 16px;
+    --radius-btn: 1440px;
+    --sidebar-width: 220px;
+    --navbar-height: 65px;
+  --header-height: 58px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--color-bg);
+    color: var(--color-primary-text);
+    display: flex;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    position: fixed;
+    top: 0; left: 0;
+    width: var(--sidebar-width);
+    height: 100vh;
+    background: var(--color-surface);
+    border-right: 1px solid var(--color-border);
+    overflow-y: auto;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sidebar-logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 16px 14px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--color-primary-text);
+    border-bottom: 1px solid var(--color-border);
+    flex-shrink: 0;
+  }
+
+  .sidebar-nav {
+    padding: 8px 0;
+    flex: 1;
+  }
+
+  .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 16px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--color-primary-text);
+    text-decoration: none;
+    border-radius: 0;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .nav-link:hover { background: var(--color-surface-light); }
+  .nav-link.active {
+    background: var(--color-elevated);
+    color: var(--color-primary-brand);
+  }
+
+  .nav-label {
+    padding: 14px 16px 4px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--color-text-tertiary);
+    text-transform: uppercase;
+  }
+
+  /* ── Main wrapper ── */
+  .main-wrapper {
+    margin-left: var(--sidebar-width);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  /* ── Navbar ── */
+  .navbar {
+    position: sticky;
+    top: 0;
+    height: var(--navbar-height);
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+    box-shadow: var(--shadow-raised);
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    gap: 16px;
+  }
+
+  .navbar-search {
+    position: relative;
+    flex: 1;
+    max-width: 480px;
+  }
+  .navbar-search .search-icon {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 14px;
+    pointer-events: none;
+  }
+  .navbar-search input {
+    width: 100%;
+    height: 36px;
+    padding: 0 12px 0 32px;
+    border: 1px solid var(--color-border-mid);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13.5px;
+    background: var(--color-surface);
+    color: var(--color-primary-text);
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .navbar-search input::placeholder { color: var(--color-text-tertiary); }
+  .navbar-search input:focus {
+    border-color: var(--color-primary-brand);
+    box-shadow: 0 0 0 3px rgba(1,97,218,0.12);
+  }
+
+  .navbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 20px;
+    height: 36px;
+    border-radius: var(--radius-btn);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: opacity 0.15s, box-shadow 0.15s;
+    white-space: nowrap;
+  }
+  .btn:hover { opacity: 0.88; }
+
+  .btn-secondary {
+    background: var(--color-surface);
+    color: var(--color-primary-text);
+    border: 1px solid var(--color-border-mid);
+  }
+  .btn-primary {
+    background: var(--color-primary-text);
+    color: #FFFFFF;
+  }
+
+  /* ── Content ── */
+  .content {
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  /* ── Category Chips ── */
+  .chips-row {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .chips-row::-webkit-scrollbar { display: none; }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 14px;
+    border-radius: var(--radius-btn);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text-secondary);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+    font-family: inherit;
+  }
+  .chip:hover, .chip.active {
+    background: var(--color-elevated);
+    border-color: var(--color-primary-brand);
+    color: var(--color-primary-brand);
+  }
+
+  /* ── Hero Banner ── */
+  .hero-row {
+    display: flex;
+    gap: 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .hero-row::-webkit-scrollbar { display: none; }
+
+  .hero-card {
+    position: relative;
+    width: clamp(280px, 28vw, 380px);
+    min-width: 380px;
+    min-height: 180px;
+    border-radius: var(--radius-card);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: #FFFFFF;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .hero-card::after {
+    content: '';
+    position: absolute;
+    right: -40px; bottom: -40px;
+    width: 160px; height: 160px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.08);
+    pointer-events: none;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    background: rgba(255,255,255,0.2);
+    border-radius: 20px;
+    padding: 3px 10px;
+    width: fit-content;
+  }
+  .hero-title {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .hero-desc {
+    font-size: 12.5px;
+    opacity: 0.85;
+    line-height: 1.4;
+  }
+  .btn-hero {
+    margin-top: auto;
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 18px;
+    border-radius: var(--radius-btn);
+    background: #FFFFFF;
+    color: var(--color-primary-text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    width: fit-content;
+    transition: opacity 0.15s;
+  }
+  .btn-hero:hover { opacity: 0.9; }
+
+  /* ── Game Section ── */
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .section-title {
+    font-size: 16px;
+    font-weight: 700;
+    flex: 1;
+  }
+  .section-link {
+    font-size: 13px;
+    color: var(--color-link);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .section-link:hover { text-decoration: underline; }
+
+  .games-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 12px;
+  }
+
+  .game-card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    box-shadow: var(--shadow-raised);
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+  }
+  .game-card:hover {
+    border-color: var(--color-border-mid);
+    box-shadow: var(--shadow-elevated);
+    transform: translateY(-2px);
+  }
+
+  .game-thumb {
+    aspect-ratio: 3/4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+  }
+
+  .game-info {
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .game-name {
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .game-players {
+    font-size: 11px;
+    color: var(--color-text-secondary);
+  }
+
+  /* ── Hamburger button (hidden on desktop) ── */
+  .btn-hamburger {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 22px;
+    color: var(--color-primary-text);
+    flex-shrink: 0;
+    padding: 0;
+  }
+
+  /* ── Sidebar overlay (mobile) ── */
+  .sidebar-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(23,25,33,0.45);
+    z-index: 19;
+  }
+  .sidebar-overlay.visible { display: block; }
+
+  /* ── Tablet: 768px – 1023px ── */
+  @media (max-width: 1023px) {
+    :root { --sidebar-width: 220px; }
+
+    .sidebar {
+      transform: translateX(-100%);
+      transition: transform 0.25s ease;
+    }
+    .sidebar.open { transform: translateX(0); }
+
+    .main-wrapper { margin-left: 0; }
+
+    .btn-hamburger { display: inline-flex; }
+
+    .navbar { padding: 0 16px; }
+
+    .games-grid { grid-template-columns: repeat(4, 1fr); }
+
+    .hero-card { width: clamp(240px, 42vw, 320px); min-width: 0; }
+  }
+
+  /* ── Mobile: up to 767px ── */
+  @media (max-width: 767px) {
+    .content { padding: 16px; gap: 24px; }
+
+    .navbar { padding: 0 12px; gap: 10px; }
+
+    .navbar-search { max-width: none; }
+
+    .btn { padding: 0 14px; font-size: 12.5px; height: 34px; }
+
+    .hero-card {
+      width: calc(85vw - 32px);
+      min-width: calc(85vw - 32px);
+      min-height: 160px;
+      padding: 20px;
+    }
+
+    .hero-title { font-size: 15px; }
+
+    .games-grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+    .game-thumb { font-size: 28px; }
+
+    .game-name { font-size: 11px; }
+  }
+
+  /* ── Small mobile: up to 479px ── */
+  @media (max-width: 479px) {
+    .navbar-search { display: none; }
+
+    .games-grid { grid-template-columns: repeat(2, 1fr); }
+
+    .hero-card { width: 80vw; min-width: 80vw; }
+
+    .cw-widget { right: 8px; bottom: 12px; width: calc(100vw - 16px); }
+  }
+
+  /* ── Mid desktop: 1024px – 1279px ── */
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    .games-grid { grid-template-columns: repeat(5, 1fr); }
+  }
+
+  /* ══════════════════════════════════════
+     CALL WIDGET
+  ══════════════════════════════════════ */
+  :root {
+    --w-bg:         #1C1F2A;
+    --w-bg-header:  #13151E;
+    --w-bg-card:    #252834;
+    --w-border:     rgba(255,255,255,0.07);
+    --w-border-mid: rgba(255,255,255,0.12);
+    --w-text:       #FFFFFF;
+    --w-text-sec:   rgba(255,255,255,0.50);
+    --w-text-ter:   rgba(255,255,255,0.30);
+    --w-online:     #26B94C;
+    --w-busy:       #F59E0B;
+    --w-offline:    #6F7383;
+    --w-accent:     #0161DA;
+    --w-accent-hov: #0151B8;
+    --w-danger:     #FD213A;
+    --w-danger-hov: #E01A30;
+    --w-shadow:     0 8px 32px rgba(0,0,0,0.45);
+  }
+  /* ── Widget: mini state (default) ── */
+  .cw-widget {
+    position: fixed; right: 16px; bottom: 20px; z-index: 9999;
+    width: 260px; background: #0d0d0d;
+    border-radius: 16px; padding: 3px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.6);
+    overflow: hidden; cursor: pointer; user-select: none;
+    display: flex; flex-direction: column;
+    transition: box-shadow 0.15s;
+  }
+  .cw-widget:not(.cw-expanded):hover { box-shadow: 0 12px 48px rgba(0,0,0,0.75); }
+
+  /* ── Orbiting ellipse glow (widget-level, hidden when expanded) ── */
+  /* ── Snake border: widget bg = conic snake, inner wrapper covers center ── */
+  .cw-widget:not(.cw-expanded) {
+    --sa: 0deg;
+    background:
+      conic-gradient(
+        from var(--sa) at 50% 50%,
+        transparent          0deg,
+        transparent        308deg,
+        rgba(194,163,110,0.25) 320deg,
+        rgba(194,163,110,0.75) 338deg,
+        #FFFCBB              350deg,
+        #ffffff              356deg,
+        transparent          360deg
+      ),
+      #0d0d0d;
+    padding: 2px;
+  }
+  .cw-widget__inner {
+    background: transparent;
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex; flex-direction: column;
+    flex: 1;
+  }
+  .cw-mini { position: relative; z-index: 1; margin: 0; }
+
+  /* ── Widget: fullscreen state ── */
+  .cw-widget.cw-expanded {
+    inset: 0; right: 0; bottom: 0;
+    width: 100%; height: 100%;
+    border-radius: 0 !important; border: none; padding: 0;
+    background: var(--w-bg); cursor: default;
+  }
+  .cw-widget.cw-expanded .cw-widget__inner { border-radius: 0 !important; }
+  /* ── Widget: PiP minimized state ── */
+  .cw-widget.cw-pip {
+    inset: auto; right: 16px; bottom: 20px;
+    width: 200px; height: 270px;
+    border-radius: 16px; padding: 0;
+    background: #000;
+    transition: width 0.32s cubic-bezier(0.32,0.72,0,1),
+                height 0.32s cubic-bezier(0.32,0.72,0,1),
+                border-radius 0.32s ease;
+    cursor: pointer; overflow: hidden;
+  }
+  .cw-widget.cw-pip .cw-widget__inner { border-radius: 16px; overflow: hidden; height: 100%; }
+  .cw-widget.cw-pip .cw-full { display: block !important; position: relative; width: 100%; height: 100%; background: none; }
+  .cw-widget.cw-pip .cw-pip-overlay { display: block; position: absolute; inset: 0; background-size: cover; background-position: center top; }
+  .cw-widget.cw-pip .cw-full > *:not(.cw-pip-overlay):not(.cw-pip-header) { display: none !important; }
+  .cw-pip-header {
+    display: none;
+    position: absolute; top: 0; left: 0; right: 0; z-index: 10;
+    background: linear-gradient(180deg, #171312 0%, #551D23 107.89%);
+    padding: 10px 10px 10px 12px;
+    align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .cw-widget.cw-pip .cw-pip-header { display: flex; }
+  .cw-pip-header__left { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .cw-pip-header__title {
+    font-size: 14px; font-weight: 700; color: #fff;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .cw-pip-header__maximize {
+    width: 16px; height: 16px; flex-shrink: 0;
+    background: none; border: none; padding: 0; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .cw-widget.cw-expand-anim  { animation: cwSlideUp   0.30s cubic-bezier(0.32,0.72,0,1) both; }
+  .cw-widget.cw-collapse-anim{ animation: cwSlideDown  0.24s ease-in both; }
+  @keyframes cwSlideUp   { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  @keyframes cwSlideDown { from { transform: translateY(0); }   to { transform: translateY(100%); } }
+
+  /* ── Mini view ── */
+  .cw-mini {
+    position: relative; overflow: hidden;
+    padding: 16px; border-radius: 12px;
+    background: rgba(0,0,0,0.60);
+    backdrop-filter: blur(12px);
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .cw-mini__header { display: flex; align-items: center; justify-content: space-between; position: relative; }
+  .cw-mini__left   { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .cw-mini__icon   { width: 20px; height: 20px; flex-shrink: 0; display: block; }
+  .cw-mini__title  { font-size: 14px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cw-mini__expand { flex-shrink: 0; width: 16px; height: 16px; display: block; margin-left: 12px; }
+  .cw-mini__bottom { display: flex; align-items: center; gap: 8px; position: relative; }
+  .cw-mini__avatars { display: flex; align-items: center; }
+  .cw-mini__avatar {
+    width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+    overflow: hidden;
+    border: 2px solid #36CF5E;
+    margin-right: -6px;
+    box-shadow: 0 0 0 1px #000;
+    background: #1a1a2e;
+  }
+  .cw-mini__avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cw-mini__avatar:last-child { margin-right: 0; }
+  .cw-mini__label { font-size: 12px; font-weight: 600; color: #36CF5E; white-space: nowrap; }
+
+  /* ── Full view wrapper ── */
+  .cw-full { display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; background: #171314; position: relative; }
+  .cw-pip-overlay { display: none; }
+
+  /* ── Header ── */
+  .cw-header {
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 77px;
+    z-index: 10;
+  }
+  .cw-header__sizer {
+    display: none;
+  }
+  /* Background header (175:2860) — extends -1.22% below to prevent gap */
+  .cw-header__bg {
+    position: absolute; inset: 0 0 -1.32% 0; pointer-events: none;
+  }
+  .cw-header__bg img {
+    display: block; width: 100%; height: 100%; object-fit: fill;
+  }
+  .cw-header__decor-left {
+    position: absolute; left: 0; top: 0;
+    height: 100%; width: auto;
+    pointer-events: none;
+    padding-bottom: 19px;
+  }
+  .cw-header__decor-left img {
+    display: block; height: 100%; width: auto;
+  }
+  .cw-header__decor-right {
+    position: absolute; right: 0; top: 0;
+    height: 100%; width: auto;
+    pointer-events: none;
+    padding-bottom: 19px;
+    transform: scaleX(-1);
+  }
+  .cw-header__decor-right img {
+    display: block; height: 100%; width: auto;
+  }
+  .cw-header__decor-bottom {
+    position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+    pointer-events: none; z-index: 2;
+  }
+  .cw-header__decor-bottom img { display: block; width: 160px; height: 14px; }
+  .cw-header__content {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 36px 19px;
+    z-index: 1;
+  }
+  .cw-header__content-left {
+    display: flex; align-items: center; gap: 8px; min-width: 0;
+  }
+  .cw-header__vid-icon {
+    width: 24px; height: 24px; display: block; flex-shrink: 0;
+  }
+  .cw-header__title {
+    font-size: 16px; font-weight: 700; color: #fff;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .cw-header__close-btn {
+    width: 24px; height: 24px; flex-shrink: 0;
+    background: none; border: none; cursor: pointer; padding: 0; display: block;
+  }
+  .cw-header__close-btn img {
+    display: block; width: 100%; height: 100%;
+  }
+  .cw-header__actions {
+    display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+  }
+  .cw-header__icon-btn {
+    width: 24px; height: 24px; flex-shrink: 0;
+    background: none; border: none; cursor: pointer; padding: 0; display: none;
+  }
+  .cw-header__active-logo {
+    display: none;
+    width: 67px; height: 24px; flex-shrink: 0;
+  }
+  .cw-icon-btn {
+    width: 32px; height: 32px; border: none; background: transparent; border-radius: 8px;
+    color: var(--w-text-sec); font-size: 16px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; transition: background 0.15s, color 0.15s;
+  }
+  .cw-icon-btn:hover { background: rgba(255,255,255,0.08); color: var(--w-text); }
+
+  /* ── Body ── */
+  .cw-body { flex: 1; min-height: 0; display: flex; flex-direction: column; background: linear-gradient(180deg, rgba(45, 2, 6, 0.50) 0%, rgba(23, 19, 20, 0.00) 100%); }
+
+  /* ── Discover screen ── */
+  .cw-discover {
+    flex: 1; min-height: 0; display: flex; flex-direction: column;
+    position: relative;
+  }
+
+  /* ── Discover hero section ── */
+  .cw-disc-hero {
+    position: relative; flex-shrink: 0; overflow: hidden;
+    height: 320px;
+    background: linear-gradient(to top, #3e1317 0%, #0c090a 100%);
+  }
+  .cw-disc-hero__light-r, .cw-disc-hero__light-l {
+    position: absolute; top: 0;
+    height: 100%; width: auto; pointer-events: none; z-index: 3;
+  }
+  .cw-disc-hero__light-r { right: 0; }
+  .cw-disc-hero__light-l { left: 0; transform: scaleX(-1); }
+  .cw-disc-hero__light-r img, .cw-disc-hero__light-l img { display: block; height: 100%; width: auto; }
+  .cw-disc-hero__light-r .light-mobile, .cw-disc-hero__light-l .light-mobile { display: none; }
+  @media (max-width: 768px) {
+    .cw-disc-hero__light-r .light-desktop, .cw-disc-hero__light-l .light-desktop { display: none; }
+    .cw-disc-hero__light-r .light-mobile, .cw-disc-hero__light-l .light-mobile { display: block; }
+    .cw-disc-hero { height: 250px; }
+  }
+  /* Decor container — full hero height, z-index below header so no gap */
+  .cw-disc-hero__decor-wrap {
+    position: absolute; inset: 0;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .cw-disc-hero__decor-l {
+    position: absolute; left: 0; bottom: 0;
+    height: 80%; width: auto; max-width: 35%;
+  }
+  .cw-disc-hero__decor-l img {
+    display: block; height: 100%; width: auto;
+  }
+  .cw-disc-hero__decor-r {
+    position: absolute; right: 0; top: 0;
+    height: 80%; width: auto; max-width: 35%;
+    transform: rotate(180deg);
+    padding-bottom: 60px;
+  }
+  .cw-disc-hero__decor-r img {
+    display: block; height: 100%; width: auto;
+  }
+  @media (max-width: 768px) {
+    .cw-disc-hero__decor-l {
+      width: 45%; height: auto;
+    }
+    .cw-disc-hero__decor-l img {
+      width: 100%; height: auto;
+    }
+    .cw-disc-hero__decor-r {
+      width: 45%; height: auto;
+    }
+    .cw-disc-hero__decor-r img {
+      width: 100%; height: auto;
+    }
+  }
+  /* Content layer — badge + headline, centered */
+  .cw-disc-hero__content {
+    position: absolute; inset: 0; z-index: 4;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 12px; pointer-events: none;
+    padding-top: 77px;
+  }
+  .cw-disc-hero__badge {
+    position: relative; width: 175px; height: 36px; flex-shrink: 0;
+    overflow: hidden;
+  }
+  .cw-disc-hero__badge-bg1 {
+    position: absolute; inset: 0 0 -5.56% 0;
+    display: block; width: 100%; height: 100%; object-fit: fill;
+  }
+  .cw-disc-hero__badge-bg2 {
+    position: absolute; left: 50%; top: 0;
+    transform: translateX(-50%);
+    display: block; width: 169px; height: 32px;
+  }
+  .cw-disc-hero__badge-content {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .cw-disc-hero__badge-star {
+    display: block; width: 15px; height: 18px; flex-shrink: 0;
+  }
+  .cw-disc-hero__badge-text {
+    font-family: 'Inter', sans-serif; font-weight: 900; font-style: normal;
+    font-size: 16px; line-height: 20px; letter-spacing: -0.32px;
+    background: linear-gradient(to bottom, #ffd7d5 22.5%, #ffffff 51.526%, #ffd7d5 80%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text; color: transparent;
+    white-space: nowrap; text-align: center;
+  }
+  .cw-disc-hero__headline-wrap {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 0; text-align: center; word-break: break-word;
+    padding: 0 8px;
+  }
+  .cw-disc-hero__headline-line {
+    font-family: 'Inter', sans-serif;
+    font-size: clamp(22px, 4.5vw, 48px);
+    font-weight: 800; font-style: normal;
+    letter-spacing: -0.02em; line-height: 1.25;
+    background: linear-gradient(to bottom, #fffcf6 17.188%, #fef0d5 65.095%, #e8d0a2 81.25%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text; color: transparent;
+    width: 100%; display: block; overflow: visible;
+  }
+  .cw-disc-hero__divider {
+    width: 100%; height: 8px; flex-shrink: 0;
+    background: linear-gradient(to bottom, #1a0205, #3d1015);
+    border-top: 1px solid #3c1217;
+    border-bottom: 1px solid #3c1217;
+  }
+
+  /* ── Discover talent grid ── */
+  .cw-disc-grid {
+    flex: 1; min-height: 0; overflow-y: auto;
+    padding: 16px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    align-content: start;
+    scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.12) transparent;
+    position: relative; z-index: 1;
+    background: linear-gradient(180deg, rgba(45, 2, 6, 0.50) 0%, rgba(23, 19, 20, 0.00) 100%);
+  }
+  @media (max-width: 799px) { }
+  @media (min-width: 800px) {
+    .cw-disc-grid {
+      padding: 40px 193px;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    }
+  }
+  .cw-disc-grid::-webkit-scrollbar { width: 4px; }
+  .cw-disc-grid::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 2px; }
+  .cw-disc-grid {
+    mask-image: linear-gradient(to top, transparent 0%, black 56px);
+    -webkit-mask-image: linear-gradient(to top, transparent 0%, black 56px);
+  }
+  .cw-disc-grid--scrolled-top {
+    mask-image: linear-gradient(to bottom, transparent 0%, black 40px);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 40px);
+  }
+  .cw-disc-grid--scrolled-top.cw-disc-grid--has-bottom {
+    mask-image: linear-gradient(to bottom, transparent 0%, black 40px), linear-gradient(to top, transparent 0%, black 56px);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 40px), linear-gradient(to top, transparent 0%, black 56px);
+    mask-composite: intersect;
+    -webkit-mask-composite: destination-in;
+  }
+
+  /* ── Talent card (Figma: flex-1, white bg, p-8, r-16) ── */
+  @property --snake-angle {
+    syntax: '<angle>';
+    initial-value: 0deg;
+    inherits: false;
+  }
+  @keyframes snake-rotate {
+    to { --snake-angle: 360deg; }
+  }
+  .cw-talent-card {
+    flex: 1 0 0; min-width: 120px;
+    background: transparent;
+    border-radius: 16px; padding: 8px;
+    display: flex; flex-direction: column; gap: 8px;
+    cursor: pointer;
+    position: relative; isolation: isolate;
+    aspect-ratio: 3 / 4;
+  }
+  .cw-talent-card::before {
+    content: '';
+    position: absolute; inset: -1px;
+    border-radius: 17px;
+    background: conic-gradient(from var(--snake-angle), transparent 0%, #DACE9A 15%, transparent 30%);
+    animation: snake-rotate 2.5s linear infinite;
+    z-index: 0;
+  }
+  .cw-talent-card::after {
+    content: '';
+    position: absolute; inset: 0;
+    border-radius: 16px;
+    background: #2E1A1D;
+    z-index: 1;
+  }
+  .cw-talent-card > * {
+    position: relative; z-index: 2;
+  }
+  .cw-talent-card__photo-wrap {
+    position: relative; border-radius: 12px; overflow: hidden;
+    flex: 1; min-height: 0; background: #7f7f7f; width: 100%;
+  }
+  .cw-talent-card__photo {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    transition: transform 0.3s ease;
+  }
+  .cw-talent-card:hover .cw-talent-card__photo {
+    transform: scale(1.06);
+  }
+  .cw-talent-card__overlay {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    pointer-events: none; display: block;
+  }
+  .cw-talent-card__name-overlay {
+    position: absolute; left: 12px; bottom: 12px;
+    font-size: 14px; font-weight: 700; color: #fff;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.6);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    max-width: calc(100% - 28px); z-index: 1;
+  }
+  .cw-talent-card__dot {
+    position: absolute; top: 8px; right: 8px;
+    width: 16px; height: 16px; z-index: 2;
+  }
+  .cw-btn-call {
+    position: relative; overflow: hidden;
+    width: 100%; height: 36px; border-radius: 999px; border: none;
+    font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 700;
+    cursor: pointer; flex-shrink: 0;
+    color: #3a1216;
+    text-shadow: 1px 1px 0px #ffcc70;
+    white-space: nowrap;
+    background:
+      radial-gradient(ellipse 60% 80% at 50% 0%, rgba(255,241,168,0.85) 0%, transparent 70%),
+      linear-gradient(180deg, #F9C550 0%, #F6A82A 100%);
+    box-shadow: 0px 3px 0px 0px #6b4609;
+    transition: opacity 0.15s;
+  }
+  .cw-btn-call:not(.cw-btn-call--unavailable):hover { opacity: 0.9; }
+  .cw-btn-call--unavailable { opacity: 0.60; cursor: default; }
+
+  /* ── Chat screen ── */
+  .cw-chat {
+    flex: 1; min-height: 0; display: flex; flex-direction: column;
+    position: relative;
+  }
+  .cw-chat__list {
+    flex: 1; min-height: 0; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 16px;
+    padding: 16px 16px 16px;
+    mask-image: linear-gradient(to top, transparent 0%, black 56px);
+    -webkit-mask-image: linear-gradient(to top, transparent 0%, black 56px);
+  }
+  .cw-chat__list--scrolled-top {
+    mask-image: linear-gradient(to bottom, transparent 0%, black 56px);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 56px);
+  }
+  @media (max-width: 480px) {
+    .cw-chat__list--has-bottom { padding-top: 16px; }
+  }
+  .cw-chat__list--scrolled-top.cw-chat__list--has-bottom {
+    mask-image: linear-gradient(to bottom, transparent 0%, black 56px), linear-gradient(to top, transparent 0%, black 56px);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 56px), linear-gradient(to top, transparent 0%, black 56px);
+    mask-composite: intersect; -webkit-mask-composite: source-in;
+  }
+  .cw-chat__list::-webkit-scrollbar { width: 4px; }
+  .cw-chat__list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 2px; }
+  @media (min-width: 480px) and (max-width: 799px) {
+    .cw-chat__list { padding: 40px 16px 16px; }
+  }
+  @media (min-width: 800px) {
+    .cw-chat__list { padding: 40px 193px 16px; }
+  }
+  .cw-chat-item {
+    background: #2E1A1D; border-radius: 16px;
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px 8px 8px; flex-shrink: 0;
+    cursor: pointer; transition: opacity 0.15s;
+  }
+  .cw-chat-item:active { opacity: 0.8; }
+  .cw-chat-item__avatar-wrap {
+    position: relative; width: 44px; height: 44px; flex-shrink: 0;
+  }
+  .cw-chat-item__avatar {
+    width: 44px; height: 44px; border-radius: 50%;
+    object-fit: cover; display: block;
+  }
+  .cw-chat-item__dot {
+    position: absolute; bottom: 0; right: 0;
+    width: 14px; height: 14px;
+  }
+  .cw-chat-item__info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0; }
+  .cw-chat-item__row1 {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; line-height: 20px;
+  }
+  .cw-chat-item__name {
+    font-size: 14px; font-weight: 700; color: #ffffff;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .cw-chat-item__time {
+    font-size: 12px; font-weight: 500; color: rgba(255,255,255,0.6);
+    flex-shrink: 0; white-space: nowrap;
+  }
+  .cw-chat-item__row2 {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .cw-chat-item__preview {
+    font-size: 14px; font-weight: 500; color: rgba(255,255,255,0.6);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1;
+  }
+  .cw-chat-item__badge {
+    background: #f43a4f; color: #fff;
+    font-size: 10px; font-weight: 700;
+    width: 16px; height: 16px; border-radius: 50%;
+    flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+  }
+
+  /* ── Chat Detail screen ── */
+  .cw-chat-detail {
+    flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative;
+  }
+  .cw-chat-detail__card {
+    flex: 1; min-height: 0; display: flex; flex-direction: column;
+    background: rgba(0,0,0,0.2);
+    overflow: hidden; position: relative; z-index: 1;
+  }
+  @media (min-width: 800px) {
+    .cw-chat-detail__card { margin: 0 193px; }
+  }
+  .cw-chat-detail__subheader {
+    display: flex; align-items: center; gap: 8px;
+    padding: 16px; flex-shrink: 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .cw-chat-detail__back {
+    width: 32px; height: 32px; background: none; border: none;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; padding: 0;
+  }
+  .cw-chat-detail__subhdr-avatar-wrap {
+    position: relative; width: 36px; height: 36px; flex-shrink: 0;
+  }
+  .cw-chat-detail__subhdr-avatar {
+    width: 36px; height: 36px; border-radius: 50%; object-fit: cover; display: block;
+  }
+  .cw-chat-detail__subhdr-dot {
+    position: absolute; bottom: 0; right: 0; width: 10px; height: 10px;
+  }
+  .cw-chat-detail__subhdr-name {
+    font-size: 16px; font-weight: 600; color: #fff; line-height: 24px;
+  }
+  .cw-chat-detail__msgs {
+    flex: 1; min-height: 0; overflow-y: auto;
+    display: flex; flex-direction: column; justify-content: flex-start;
+    gap: 16px; padding: 16px 20px;
+  }
+  .cw-chat-detail__card .cw-live-bar {
+    position: relative; bottom: auto; left: auto; right: auto;
+    flex-shrink: 0; background: #171314;
+  }
+  .cw-chat-detail__msgs::-webkit-scrollbar { width: 4px; }
+  .cw-chat-detail__msgs::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.1); border-radius: 2px; }
+  .cw-chat-detail__time {
+    text-align: center; font-size: 12px; font-weight: 500;
+    color: rgba(255,255,255,0.6); line-height: 16px;
+  }
+  .cw-chat-detail__msg--me { display: flex; justify-content: flex-end; }
+  .cw-chat-detail__bubble--me {
+    background: #7C2028; color: #fff;
+    font-size: 14px; font-weight: 400; line-height: 20px;
+    padding: 8px 12px; border-radius: 12px 12px 0 12px; max-width: 70%;
+  }
+  .cw-chat-detail__msg--them { display: flex; align-items: flex-start; gap: 8px; }
+  .cw-chat-detail__msg-avatar-wrap {
+    position: relative; width: 36px; height: 36px; flex-shrink: 0;
+  }
+  .cw-chat-detail__msg-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    object-fit: cover; display: block; border: 1px solid #fff;
+  }
+  .cw-chat-detail__msg-dot {
+    position: absolute; bottom: 0; right: 0; width: 10px; height: 10px;
+  }
+  .cw-chat-detail__bubble--them {
+    background: rgba(255,255,255,0.05); color: #ffffff;
+    font-size: 14px; font-weight: 400; line-height: 20px;
+    padding: 8px 12px; border-radius: 0 12px 12px 12px; max-width: 70%;
+  }
+  .cw-chat-detail__footer {
+    background: #fff; display: flex; align-items: center;
+    gap: 6px; padding: 16px; flex-shrink: 0; z-index: 1;
+  }
+  .cw-chat-detail__input-wrap {
+    flex: 1; min-width: 0; background: rgba(18,55,105,0.08);
+    border-radius: 422px; display: flex; align-items: center;
+    justify-content: space-between; padding: 10px 10px 10px 14px;
+  }
+  .cw-chat-detail__input {
+    flex: 1; background: none; border: none; outline: none;
+    font-size: 14px; font-weight: 500; color: #353849; font-family: inherit;
+  }
+  .cw-chat-detail__input::placeholder { color: #666d80; }
+  .cw-chat-detail__emoji-btn {
+    width: 20px; height: 20px; background: none; border: none;
+    cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .cw-chat-detail__gift-btn {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: rgba(18,55,105,0.08); border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+
+  /* ── Bottom navbar ── */
+  .cw-navbar {
+    position: relative; flex-shrink: 0;
+    height: 66px;
+    overflow: visible;
+    margin: 0 193px;
+    z-index: 10;
+  }
+  .cw-navbar__bg {
+    position: absolute;
+    top: -17.45%; bottom: -6.06%;
+    left: -0.76%; right: -0.76%;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .cw-navbar__bg img {
+    display: block; width: 100%; height: 100%;
+  }
+  .cw-navbar__bg .bg-tablet { display: none; }
+  .cw-navbar__bg .bg-mobile { display: none; }
+  .cw-navbar__menu {
+    position: absolute; inset: 0;
+    display: flex; align-items: center;
+    z-index: 2;
+  }
+  .cw-navbar__menu-spacer { flex: 0 0 100px; }
+  .cw-navbar__tab {
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    gap: 8px; height: 100%; border: none; background: none;
+    cursor: pointer; padding: 0;
+  }
+  .cw-navbar__icon {
+    display: inline-block; width: 20px; height: 20px; flex-shrink: 0;
+    -webkit-mask-size: contain; mask-size: contain;
+    -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+    -webkit-mask-position: center; mask-position: center;
+    background: rgba(255,255,255,0.6);
+  }
+  .cw-navbar__tab--active .cw-navbar__icon {
+    background: linear-gradient(180deg, #FFFCF6 17.19%, #FEF0D5 65.1%, #E8D0A2 81.25%);
+  }
+  .cw-navbar__tab span {
+    font-family: 'Inter', sans-serif; font-weight: 700; font-size: 14px;
+    line-height: 20px; color: rgba(255,255,255,0.6); white-space: nowrap;
+  }
+  .cw-navbar__tab--active span {
+    background: linear-gradient(180deg, #FFFCF6 17.19%, #FEF0D5 65.1%, #E8D0A2 81.25%);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text; color: transparent;
+  }
+  @media (max-width: 799px) {
+    .cw-navbar {
+      width: 100%;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+    .cw-navbar__bg {
+      top: -16.97%; bottom: -5.26%;
+      left: -1.08%; right: -1.08%;
+    }
+    .cw-navbar__bg .bg-desktop { display: none; }
+    .cw-navbar__bg .bg-tablet { display: block; }
+    .cw-confirm__lighting { width: 50%; }
+  }
+  @media (max-width: 480px) {
+    .cw-header__decor-bottom img { width: 112px; height: 9.8px; }
+    .cw-navbar__bg { top: -16.45%; bottom: -6.06%; left: -2.13%; right: -2.13%; }
+    .cw-navbar__bg .bg-tablet { display: none; }
+    .cw-navbar__bg .bg-mobile { display: block; }
+    .cw-confirm__lighting { width: 220%; }
+    .cw-confirm__lighting--right { transform: scaleX(-1); }
+  }
+  .cw-navbar__deposit {
+    position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 150px; height: 100px;
+    z-index: 0; pointer-events: none;
+  }
+  .cw-navbar__deposit-glow {
+    position: absolute; bottom: -62px; left: 50%; transform: translateX(-50%);
+    width: 200px; height: 150px;
+  }
+  .cw-navbar__deposit-glow img {
+    position: absolute;
+    top: -8%; bottom: -2.67%; left: -4%; right: -4%;
+    width: 108%; height: 110.67%;
+    display: block;
+  }
+  .cw-navbar__deposit-wheel {
+    position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
+    width: 80px; height: 80px;
+  }
+  .cw-navbar__deposit-wheel img {
+    display: block; width: 100%; height: 100%; object-fit: cover;
+    animation: roulette-spin 4s linear infinite;
+    transform-origin: center;
+  }
+  @keyframes roulette-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  .cw-navbar__deposit-btn {
+    position: absolute; bottom: 9px; left: 50%; transform: translateX(-50%);
+    width: 112px; padding: 15px 24px;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; border-radius: 999px;
+    background: radial-gradient(79.55% 79.55% at 50% 0%, #B20F14 0%, rgba(87, 24, 26, 0.00) 100%), #421516;
+    box-shadow: 0 -2px 6px 0 #370209;
+  }
+  .cw-navbar__deposit-btn::before {
+    content: '';
+    position: absolute;
+    top: -50%; left: -75%;
+    width: 40%; height: 200%;
+    background: linear-gradient(to right, transparent, rgba(255,255,255,0.35), transparent);
+    transform: skewX(-20deg);
+    animation: deposit-slash 2.5s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes deposit-slash {
+    0%   { left: -75%; opacity: 0; }
+    10%  { opacity: 1; }
+    50%  { left: 130%; opacity: 1; }
+    51%  { opacity: 0; }
+    100% { left: 130%; opacity: 0; }
+  }
+  .cw-navbar__deposit-btn span {
+    position: relative;
+    font-family: 'Inter', sans-serif; font-weight: 800; font-style: normal;
+    font-size: 14px; line-height: 14px; white-space: nowrap;
+    background: linear-gradient(to bottom, #fffcf6 17.188%, #fef0d5 65.095%, #e8d0a2 81.25%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* ── Confirmation view ── */
+  /* ── Profile bottom sheet ── */
+  .cw-profile-sheet {
+    position: absolute; inset: 0; z-index: 50;
+    pointer-events: none;
+  }
+  .cw-profile-sheet:not(.hidden) { pointer-events: auto; }
+  .cw-profile-sheet__backdrop {
+    position: absolute; inset: 0;
+    background: rgba(0,0,0,0.6);
+    opacity: 0; transition: opacity 0.3s ease;
+  }
+  .cw-profile-sheet:not(.hidden) .cw-profile-sheet__backdrop { opacity: 1; }
+  .cw-profile-sheet__panel {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: linear-gradient(180deg, rgba(45,2,6,0.6) 0%, rgba(23,19,20,0) 100%),
+                linear-gradient(90deg, #171314 0%, #171314 100%);
+    border-radius: 20px 20px 0 0;
+    border-top: 2px solid rgba(133,86,65,0.4);
+    padding-top: 74px; padding-bottom: 32px;
+    transform: translateY(100%); transition: transform 0.35s cubic-bezier(0.32,0.72,0,1);
+    overflow: visible;
+  }
+  .cw-profile-sheet:not(.hidden) .cw-profile-sheet__panel { transform: translateY(0); }
+  .cw-profile-sheet__inner {
+    display: flex; flex-direction: column; align-items: center; gap: 18px;
+    padding: 0 16px;
+  }
+  .cw-profile-sheet__avatar-wrap {
+    position: absolute; top: -62px; left: 50%; transform: translateX(-50%);
+    width: 120px; height: 120px; flex-shrink: 0;
+    border-radius: 50%;
+    border: 4px solid #c2a36e;
+    overflow: hidden;
+  }
+  .cw-profile-sheet__avatar {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+  .cw-profile-sheet__name {
+    font-size: 20px; font-weight: 700; color: #fff;
+    text-align: center; line-height: 28px;
+  }
+  .cw-profile-sheet__meta {
+    display: flex; align-items: center; gap: 12px;
+  }
+  .cw-profile-sheet__meta-item {
+    display: flex; align-items: center; gap: 4px;
+    font-size: 14px; font-weight: 500; color: rgba(255,255,255,0.6);
+    white-space: nowrap;
+  }
+  .cw-profile-sheet__age { display: flex; align-items: center; gap: 2px; }
+  .cw-profile-sheet__btns {
+    display: flex; gap: 8px; align-items: center; justify-content: center;
+  }
+  .cw-profile-sheet__btn {
+    width: 141px; height: 36px; padding: 8px 16px; border-radius: 999px;
+    font-size: 14px; font-weight: 700; border: none; cursor: pointer; white-space: nowrap;
+  }
+  .cw-profile-sheet__btn--msg {
+    background: linear-gradient(180deg, #a92f39 0%, #a73740 100%);
+    color: #ffe4e6;
+    box-shadow: 0 3px 0 #551419;
+    text-shadow: 1px 1px 0 #992b34;
+  }
+  .cw-profile-sheet__btn--call {
+    background: linear-gradient(180deg, #f9c550 0%, #f6a82a 100%);
+    color: #3a1216;
+    box-shadow: 0 3px 0 #6b4609;
+    text-shadow: 1px 1px 0 #ffcc70;
+  }
+  .cw-profile-sheet__promo {
+    background: #fff; border-radius: 12px;
+    width: 100%; height: 94px;
+    position: relative; overflow: hidden; flex-shrink: 0;
+    display: flex; align-items: stretch;
+  }
+  .cw-profile-sheet__promo-img-wrap {
+    position: relative; width: 78px; height: 78px;
+    margin: 8px; border-radius: 8px; overflow: hidden; flex-shrink: 0;
+  }
+  .cw-profile-sheet__promo-img {
+    width: 100%; height: 104px; object-fit: cover; object-position: center top;
+    position: absolute; top: 50%; transform: translateY(-50%) translateY(2px);
+  }
+  .cw-profile-sheet__promo-badge {
+    position: absolute; top: 0; left: 0;
+    background: rgba(0,0,0,0.6); color: #fff;
+    font-size: 8px; font-weight: 800; font-style: italic;
+    padding: 2px 4px; border-radius: 0 0 4px 0; line-height: 12px;
+  }
+  .cw-profile-sheet__promo-body {
+    flex: 1; padding: 8px 0; display: flex; flex-direction: column; gap: 2px; min-width: 0;
+  }
+  .cw-profile-sheet__promo-tags {
+    display: flex; gap: 0; align-items: center; height: 16px; margin-bottom: 4px;
+  }
+  .cw-profile-sheet__promo-tag {
+    display: inline-flex; align-items: center; position: relative;
+    font-size: 10px; font-weight: 800; font-style: italic; color: #fff;
+    padding-left: 6px; white-space: nowrap;
+  }
+  .cw-profile-sheet__promo-tag img {
+    position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0;
+  }
+  .cw-profile-sheet__promo-tag span { position: relative; z-index: 1; }
+  .cw-profile-sheet__promo-tag--rec { width: 86px; height: 16px; }
+  .cw-profile-sheet__promo-tag--game { width: 114px; height: 16px; }
+  .cw-profile-sheet__promo-title {
+    font-size: 14px; font-weight: 700; color: #000; line-height: 20px;
+  }
+  .cw-profile-sheet__promo-req {
+    display: flex; align-items: center; gap: 4px;
+    font-size: 12px; font-weight: 600; line-height: 16px;
+  }
+  .cw-profile-sheet__promo-play {
+    position: absolute; bottom: 8px; right: 8px;
+    background: #fd213a; color: #fff;
+    font-size: 12px; font-weight: 600; border: none; cursor: pointer;
+    padding: 6px 10px; border-radius: 8px; line-height: 16px; white-space: nowrap;
+  }
+
+  /* ── Calling screen ── */
+  .cw-confirm {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 32px; gap: 0; overflow: hidden; position: relative;
+    background: linear-gradient(180deg, rgba(45, 2, 6, 0.50) 0%, rgba(23, 19, 20, 0.00) 100%);
+  }
+  .cw-confirm__lighting {
+    position: absolute; top: 33px;
+    width: 60%; height: auto;
+    pointer-events: none; z-index: 3;
+  }
+  .cw-confirm__lighting--left { left: 0; }
+  .cw-confirm__lighting--right { right: 0; transform: scaleX(-1); }
+  .cw-confirm__avatar {
+    width: 144px; height: 144px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 48px; font-weight: 700; color: #fff; margin-bottom: 22px; position: relative;
+    overflow: visible;
+    box-shadow: 0 0 0 5px rgba(255,255,255,0.28);
+  }
+  .cw-confirm__avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+  .cw-confirm__avatar::before,
+  .cw-confirm__avatar::after {
+    content: ''; position: absolute; inset: 0; border-radius: 50%;
+    background: rgba(255, 139, 153, 0.20);
+    border: none;
+    animation: cwWaveRing 2.6s ease-out infinite;
+    pointer-events: none;
+  }
+  .cw-confirm__avatar::after { animation-delay: 1.3s; }
+  @keyframes cwWaveRing {
+    0%   { transform: scale(1.04); opacity: 0.65; }
+    100% { transform: scale(1.85); opacity: 0; }
+  }
+  .cw-confirm__name   { font-size: 24px; font-weight: 700; color: #fff; margin-bottom: 10px; }
+  .cw-confirm__status { font-size: 14px; color: rgba(255,255,255,0.7); }
+  .cw-calling-dots span { animation: cwDot 1.4s infinite; opacity: 0; }
+  .cw-calling-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .cw-calling-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes cwDot { 0%,40% { opacity: 0; } 60%,100% { opacity: 1; } }
+  .cw-confirm__end-wrap {
+    position: absolute; bottom: 36px; left: 0; right: 0;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+  }
+  .cw-confirm__end-btn {
+    width: 62px; height: 62px; border-radius: 50%; background: #ef4444; border: none;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    box-shadow: 0 4px 20px rgba(239,68,68,0.5); transition: transform 0.15s;
+  }
+  .cw-confirm__end-btn:active { transform: scale(0.92); }
+  .cw-confirm__end-label { font-size: 12px; color: rgba(255,255,255,0.8); font-weight: 500; }
+
+  /* ── Active call view ── */
+  .cw-body:has(#cwActiveCall:not(.hidden)) {
+    align-items: center;
+    background: linear-gradient(180deg, rgba(45, 2, 6, 0.50) 0%, rgba(23, 19, 20, 0.00) 100%);
+  }
+  .cw-full:has(#cwActiveCall:not(.hidden)) .cw-header,
+  .cw-full:has(#cwChatDetail:not(.hidden)) .cw-header {
+    background: none;
+    height: 58px;
+    overflow: hidden;
+  }
+  .cw-full:has(#cwActiveCall:not(.hidden)) .cw-call {
+    overflow: visible;
+    padding-top: 56px;
+  }
+  .cw-full:has(#cwChatDetail:not(.hidden)) .cw-chat-detail {
+    padding-top: 58px;
+  }
+  .cw-full:has(#cwActiveCall:not(.hidden)) .cw-call__bg {
+    top: -58px;
+  }
+  .cw-full:has(#cwActiveCall:not(.hidden)) .cw-header__content,
+  .cw-full:has(#cwChatDetail:not(.hidden)) .cw-header__content {
+    padding: 16px 36px;
+  }
+  .cw-full:has(#cwActiveCall:not(.hidden)) .cw-header__content-left { display: none; }
+  .cw-full:has(#cwActiveCall:not(.hidden)) .cw-header__active-logo { display: block; }
+  .cw-full:has(#cwActiveCall:not(.hidden)) .cw-header__icon-btn,
+  .cw-full:has(#cwChatDetail:not(.hidden)) .cw-header__icon-btn { display: block; }
+  .cw-full:has(#cwChatDetail:not(.hidden)) #cwBtnMinimize { display: none; }
+  .cw-full:has(#cwActiveCall:not(.hidden)) .cw-header__decor-left,
+  .cw-full:has(#cwActiveCall:not(.hidden)) .cw-header__decor-right,
+  .cw-full:has(#cwChatDetail:not(.hidden)) .cw-header__decor-left,
+  .cw-full:has(#cwChatDetail:not(.hidden)) .cw-header__decor-right {
+    padding-bottom: 0;
+  }
+  .cw-full:has(#cwActiveCall:not(.hidden)) .cw-header__bg,
+  .cw-full:has(#cwChatDetail:not(.hidden)) .cw-header__bg {
+    display: block;
+    inset: 0;
+  }
+  .cw-full:has(#cwActiveCall:not(.hidden)) .cw-header__bg img,
+  .cw-full:has(#cwChatDetail:not(.hidden)) .cw-header__bg img {
+    display: none;
+  }
+  .cw-full:has(#cwActiveCall:not(.hidden)) .cw-header__bg::after,
+  .cw-full:has(#cwChatDetail:not(.hidden)) .cw-header__bg::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: url('assets/header-bg-active-call.svg') center / cover no-repeat;
+  }
+  .cw-full:has(#cwActiveCall:not(.hidden)) .cw-header__left .cw-header__vid-icon,
+  .cw-full:has(#cwActiveCall:not(.hidden)) .cw-header__left .cw-header__title {
+    display: none;
+  }
+  .cw-header__toc-logo { display: none; height: 24px; width: auto; }
+  .cw-full:has(#cwActiveCall:not(.hidden)) .cw-header__toc-logo { display: block; }
+  .cw-header__minimize-btn { display: none; }
+  .cw-full:has(#cwActiveCall:not(.hidden)) .cw-header__minimize-btn { display: flex; }
+  .cw-call {
+    flex: 1; position: relative; overflow: hidden; background: #0a0a0a;
+    display: flex; flex-direction: column;
+    width: 100%; max-width: 390px;
+  }
+  .cw-call__bg {
+    position: absolute; inset: 0; z-index: 0;
+    background-size: cover; background-position: center top;
+  }
+  .cw-call__grad-top {
+    position: absolute; top: 0; left: 0; right: 0; height: 200px; z-index: 1;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.70) 0%, transparent 100%);
+    pointer-events: none;
+  }
+  .cw-call__grad-bot {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 280px; z-index: 1;
+    background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, transparent 100%);
+    pointer-events: none;
+  }
+  /* Ticker */
+  .cw-call__ticker {
+    position: relative; z-index: 2; flex-shrink: 0;
+    overflow: hidden; white-space: nowrap;
+    background: #2F1417; backdrop-filter: blur(4px);
+    padding: 5px 0; font-size: 12px; color: #fff;
+  }
+  .cw-call__ticker-inner {
+    display: inline-flex; animation: cwTickerScroll 32s linear infinite;
+  }
+  .cw-call__ticker-inner:hover { animation-play-state: paused; }
+  @keyframes cwTickerScroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  .cw-call__ticker-item {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 0 12px 0 0; font-size: 12px; color: rgba(255,255,255,0.85); font-weight: 500;
+  }
+  .cw-call__ticker-sep   { color: rgba(255,255,255,0.25); padding: 0 12px; }
+  .cw-call__ticker-user  { color: #FBBF24; font-weight: 700; }
+  .cw-call__ticker-prize { color: #4ADE80; font-weight: 700; }
+  /* Topbar */
+  .cw-call__topbar {
+    position: relative; z-index: 2; flex-shrink: 0;
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 12px;
+  }
+  .cw-call__topbar-profile {
+    display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+    background: rgba(0,0,0,0.40); border-radius: 422px;
+    padding: 4px 12px 4px 4px; overflow: hidden;
+    height: 36px;
+  }
+  .cw-call__topbar-avatar {
+    height: 100%; aspect-ratio: 1; border-radius: 50%; overflow: hidden; flex-shrink: 0;
+    background: #333; align-self: stretch;
+  }
+  .cw-call__topbar-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cw-call__topbar-name {
+    font-size: 14px; font-weight: 600; color: #fff;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .cw-call__topbar-actions {
+    display: flex; align-items: center; gap: 8px; margin-left: auto; flex-shrink: 0;
+  }
+  .cw-call__deposit-btn {
+    display: flex; align-items: center; gap: 6px;
+    background:
+      radial-gradient(ellipse 60% 80% at 50% 0%, rgba(255,241,168,0.85) 0%, transparent 70%),
+      linear-gradient(180deg, #F9C550 0%, #F6A82A 100%);
+    border: none; border-radius: 1000px; position: relative; overflow: hidden;
+    padding: 8px 12px 8px 8px;
+    color: #3a1216; text-shadow: 1px 1px 0px #ffcc70;
+    font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 700;
+    cursor: pointer; white-space: nowrap;
+    box-shadow: 0px 3px 0px 0px #6b4609;
+    transition: opacity 0.15s;
+  }
+  .cw-call__deposit-btn:active { opacity: 0.9; }
+  .cw-call__deposit-btn::before {
+    content: '';
+    position: absolute;
+    top: -50%; left: -75%;
+    width: 40%; height: 200%;
+    background: linear-gradient(to right, transparent, rgba(255,255,255,0.55), transparent);
+    transform: skewX(-20deg);
+    animation: deposit-slash 2.5s ease-in-out infinite;
+    pointer-events: none;
+  }
+  .cw-call__topbar-icon {
+    width: 36px; height: 36px; border-radius: 50%; border: none; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(255,255,255,0.18); backdrop-filter: blur(4px);
+    cursor: pointer; transition: background 0.15s;
+  }
+  .cw-call__topbar-icon:active { background: rgba(255,255,255,0.28); }
+  .cw-call__topbar-icon--end { background: #ef4444; }
+  .cw-call__topbar-icon--end:active { background: #dc2626; }
+  /* Time badge */
+  .cw-call__time-badge {
+    position: relative; z-index: 2; flex-shrink: 0;
+    display: inline-flex; align-items: center; gap: 6px;
+    margin: 2px 0 6px 12px; padding: 4px 8px; border-radius: 8px;
+    background: rgba(0,0,0,0.50);
+    font-size: 12px; font-weight: 500; color: #fff; width: fit-content;
+  }
+  .cw-call__timer { font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; }
+  /* PiP */
+  .cw-call__pip {
+    position: absolute; bottom: 66px; right: 14px; z-index: 5;
+    width: 110px; height: 146px; border-radius: 12px; overflow: hidden;
+  }
+  .cw-call__pip img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  /* Promo toast slot */
+  #cwPromoSlot {
+    position: absolute; bottom: 58px; left: 12px; right: 12px;
+    z-index: 20; pointer-events: none;
+  }
+  /* ── TikTok-style bottom bar ── */
+  /* ── Live chat ── */
+  /* ── Promo toast ── */
+  .cw-promo-toast {
+    position: relative; background: #fff; border-radius: 12px;
+    overflow: hidden; width: 100%;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.35);
+    opacity: 0; transform: scale(0.72) translateY(12px);
+    transition: opacity 0.32s ease, transform 0.38s cubic-bezier(0.34,1.56,0.64,1);
+    pointer-events: auto;
+  }
+  .cw-promo-toast.cw-toast-visible { opacity: 1; transform: scale(1) translateY(0); }
+  .cw-promo-toast.cw-toast-out { opacity: 0; transform: scale(0.72) translateY(12px); transition: opacity 0.22s ease, transform 0.26s cubic-bezier(0.32,0,0.67,0); }
+
+  .cw-promo-toast__inner { display: flex; align-items: center; padding: 8px; gap: 0; }
+
+  /* Left: game image */
+  .cw-promo-toast__img-wrap {
+    width: 78px; height: 78px; border-radius: 8px; flex-shrink: 0;
+    overflow: hidden; position: relative; background: #111;
+    margin: 0;
+  }
+  .cw-promo-toast__img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cw-promo-toast__promo-badge {
+    position: absolute; top: 0; left: 0;
+    background: rgba(0,0,0,0.6); border-radius: 0 0 4px 0;
+    padding: 2px 4px;
+    font-size: 8px; font-weight: 800; font-style: italic; color: #fff; line-height: 12px;
+    letter-spacing: 0.03em;
+  }
+
+  /* Right: content */
+  .cw-promo-toast__body {
+    flex: 1; min-width: 0; padding: 0 8px 0 8px; display: flex; flex-direction: column; gap: 6px;
+    padding-right: 28px;
+  }
+
+  /* Badge pills row */
+  .cw-promo-toast__badges { display: flex; align-items: center; gap: 0; flex-wrap: nowrap; }
+  .cw-promo-toast__badge {
+    position: relative; display: inline-flex; align-items: center;
+    height: 16px; flex-shrink: 0;
+  }
+  .cw-promo-toast__badge img.badge-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .cw-promo-toast__badge span {
+    position: relative; z-index: 1; font-size: 10px; font-weight: 800; font-style: italic;
+    color: #fff; white-space: nowrap; padding: 0 6px; line-height: 16px;
+  }
+  .cw-promo-toast__badge--game::after {
+    content: ''; position: absolute; top: -20%; left: -60%; width: 35%; height: 140%;
+    background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,0.55) 50%, transparent 70%);
+    transform: skewX(-15deg); z-index: 2; pointer-events: none;
+    animation: cwSlashGame 3s ease-in-out infinite;
+  }
+  @keyframes cwSlashGame {
+    0%   { left: -60%; opacity: 0; }
+    8%   { opacity: 1; }
+    38%  { left: 130%; opacity: 0; }
+    100% { left: 130%; opacity: 0; }
+  }
+  @keyframes cwSlashRekom {
+    0%   { left: -60%; opacity: 0; }
+    8%   { opacity: 1; }
+    38%  { left: 130%; opacity: 0; }
+    100% { left: 130%; opacity: 0; }
+  }
+
+  /* Text rows */
+  .cw-promo-toast__text-group { display: flex; flex-direction: column; gap: 2px; }
+  .cw-promo-toast__title { font-size: 14px; font-weight: 700; color: #000; line-height: 20px; }
+  .cw-promo-toast__info { display: flex; flex-direction: column; gap: 2px; }
+  .cw-promo-toast__row {
+    display: flex; align-items: center; gap: 4px;
+    font-size: 12px; font-weight: 600; line-height: 16px; white-space: nowrap;
+  }
+  .cw-promo-toast__row img { width: 12px; height: 12px; flex-shrink: 0; object-fit: contain; }
+  .cw-promo-toast__row--fire { color: #bf5315; }
+  .cw-promo-toast__row--reward { color: #1f6e98; }
+
+  /* Play Now button */
+  .cw-promo-toast__btn {
+    position: absolute; bottom: 8px; right: 8px;
+    background: #fd213a; border: none; border-radius: 8px;
+    padding: 6px 10px; color: #fff;
+    font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 600;
+    cursor: pointer; white-space: nowrap; line-height: 16px;
+    transition: transform 0.12s;
+  }
+  .cw-promo-toast__btn:active { transform: scale(0.95); }
+  @keyframes cwPlayNowPulse {
+    0%, 100% { transform: scale(1); }
+    50%       { transform: scale(1.07); }
+  }
+  .cw-promo-toast.cw-toast-visible .cw-promo-toast__btn {
+    animation: cwPlayNowPulse 1.8s ease-in-out infinite;
+  }
+  .cw-promo-toast.cw-toast-visible .cw-promo-toast__btn:active {
+    animation: none; transform: scale(0.95);
+  }
+
+  /* Close button */
+  .cw-promo-toast__close {
+    position: absolute; top: 4px; right: 4px;
+    width: 24px; height: 24px; border-radius: 522px;
+    background: rgba(0,0,0,0.05); border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; padding: 0;
+  }
+  .cw-promo-toast__close img { width: 16px; height: 16px; display: block; }
+
+  .cw-live-chat {
+    position: absolute; bottom: 58px; left: 0; right: 106px; z-index: 3;
+    max-height: 200px; overflow: hidden;
+    padding: 0 12px 8px; display: flex; flex-direction: column; justify-content: flex-end;
+    gap: 5px; pointer-events: none;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 35%);
+    mask-image: linear-gradient(to bottom, transparent 0%, black 35%);
+  }
+  .cw-chat-msg__avatar {
+    width: 24px; height: 24px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
+    background: rgba(255,255,255,0.2);
+  }
+  .cw-chat-msg__avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cw-chat-msg {
+    display: inline-flex; align-items: flex-start; gap: 6px;
+    background: rgba(0,0,0,0.50); backdrop-filter: blur(4px);
+    border-radius: 8px; padding: 6px 10px; max-width: 90%;
+    align-self: flex-start; animation: cwChatIn 0.22s ease both;
+  }
+  @keyframes cwChatIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .cw-chat-msg__body { display: flex; flex-direction: column; gap: 1px; }
+  .cw-chat-msg__name { font-size: 10px; font-weight: 700; white-space: nowrap; }
+  .cw-chat-msg__name--talent { color: #FBBF24; }
+  .cw-chat-msg__name--me     { color: #93C5FD; }
+  .cw-chat-msg__name--viewer { color: #c4b5fd; }
+  .cw-chat-msg__text { font-size: 12px; color: rgba(255,255,255,0.92); line-height: 1.35; word-break: break-word; }
+  .cw-chat-msg__text--gift { display: inline-flex; align-items: center; gap: 4px; }
+  .cw-chat-msg__gift-icon { width: 20px; height: 20px; object-fit: contain; flex-shrink: 0; }
+  .cw-chat-msg__gift-coin { width: 12px; height: 12px; object-fit: contain; flex-shrink: 0; align-self: center; }
+  .cw-chat-msg--gift {
+    position: relative;
+    background: rgba(0,0,0,0.50);
+    padding: 7px 11px;
+  }
+  .cw-chat-msg--gift::before {
+    content: '';
+    position: absolute;
+    inset: -1.5px;
+    border-radius: 9.5px;
+    background: conic-gradient(
+      from var(--cw-gift-angle, 0deg),
+      #FFC36E, #FF5FFF, #9B69FF, #FF5FFF, #FFC36E
+    );
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    padding: 1.5px;
+    animation: cwGiftBorderSpin 2s linear infinite;
+  }
+  @property --cw-gift-angle {
+    syntax: '<angle>';
+    inherits: false;
+    initial-value: 0deg;
+  }
+  @keyframes cwGiftBorderSpin {
+    to { --cw-gift-angle: 360deg; }
+  }
+
+  .cw-live-bar {
+    position: absolute; bottom: 0; left: 0; right: 0; z-index: 4;
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 12px 14px;
+  }
+  .cw-live-bar__chat-wrap {
+    flex: 1; display: flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,0.14); border-radius: 22px;
+    padding: 0 12px; border: 1px solid rgba(255,255,255,0.10);
+    height: 36px; cursor: text;
+  }
+  .cw-live-bar__chat-icon { font-size: 15px; opacity: 0.65; flex-shrink: 0; }
+  .cw-live-bar__chat-input {
+    flex: 1; background: none; border: none; outline: none;
+    font-size: 13px; color: rgba(255,255,255,0.75);
+    font-family: 'Inter', sans-serif; caret-color: #fff;
+  }
+  .cw-live-bar__chat-input::placeholder { color: rgba(255,255,255,0.40); }
+  .cw-live-bar__icon-btn {
+    width: 36px; height: 36px; border-radius: 50%; border: none;
+    background: rgba(255,255,255,0.13); flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; cursor: pointer;
+    transition: background 0.15s, transform 0.12s;
+  }
+  .cw-live-bar__icon-btn:hover  { background: rgba(255,255,255,0.22); }
+  .cw-live-bar__icon-btn:active { transform: scale(0.88); }
+  .hidden { display: none !important; }
+  @media (min-width: 600px) { .cw-discover { grid-template-columns: repeat(3, 1fr); } }
+
+  /* ── Gift Bottom Sheet ── */
+  .cw-gift-sheet {
+    position: absolute; inset: 0; z-index: 30;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    pointer-events: none;
+  }
+  .cw-gift-sheet:not(.hidden) { pointer-events: auto; }
+  .cw-gift-sheet__panel {
+    position: relative; background: #171314;
+    border-radius: 8px 8px 0 0;
+    transform: translateY(100%);
+    transition: transform 0.30s cubic-bezier(0.32,0.72,0,1);
+  }
+  @media (min-width: 800px) {
+    .cw-gift-sheet__panel { margin: 0 193px; border-radius: 16px 16px 0 0; }
+    .cw-full:has(#cwActiveCall:not(.hidden)) .cw-gift-sheet__panel {
+      margin: 0 auto; width: 100%; max-width: 390px;
+    }
+  }
+  .cw-gift-sheet:not(.hidden) .cw-gift-sheet__panel { transform: translateY(0); }
+  .cw-gift-sheet__header {
+    display: flex; align-items: center; gap: 8px;
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .cw-gift-sheet__header-text-wrap {
+    flex: 1; overflow: hidden; position: relative; min-width: 0;
+    -webkit-mask-image: linear-gradient(to right, transparent 0px, #000 48px);
+    mask-image: linear-gradient(to right, transparent 0px, #000 48px);
+  }
+  .cw-gift-sheet__header-text {
+    display: inline-block;
+    font-size: 12px; font-weight: 600; color: #fff;
+    white-space: nowrap;
+    animation: cwGiftHeaderScroll 12s linear infinite;
+    padding-left: 48px;
+  }
+  @keyframes cwGiftHeaderScroll {
+    0%   { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+  .cw-gift-sheet__content { padding: 16px; }
+  .cw-gift-sheet__grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px;
+  }
+  .cw-gift-item {
+    position: relative; border-radius: 8px; overflow: hidden;
+    height: 106px; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center;
+    padding-top: 0;
+    transition: background 0.25s ease, transform 0.20s cubic-bezier(0.34,1.56,0.64,1), padding 0.20s ease;
+  }
+  .cw-gift-item:active { transform: scale(0.93); }
+  .cw-gift-item__img-wrap {
+    transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .cw-gift-item--selected .cw-gift-item__img-wrap {
+    transform: scale(1.12);
+  }
+  .cw-gift-item__meta {
+    transition: opacity 0.18s ease;
+  }
+  .cw-gift-item__name {
+    transition: opacity 0.15s ease, max-height 0.20s ease;
+  }
+  .cw-gift-item__send {
+    transition: opacity 0.20s ease;
+  }
+  .cw-gift-item__img-wrap {
+    width: 52px; height: 52px; flex-shrink: 0; margin-top: 0;
+    position: relative; z-index: 1;
+  }
+  .cw-gift-item__img-wrap img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .cw-gift-item__meta {
+    position: relative; z-index: 1;
+    display: flex; flex-direction: column; align-items: center;
+    gap: 2px; margin-top: 6px;
+  }
+  .cw-gift-item__name {
+    font-size: 12px; font-weight: 500; color: rgba(255,255,255,0.6);
+    white-space: nowrap;
+  }
+  .cw-gift-item__price {
+    display: flex; align-items: center; gap: 4px;
+    font-size: 12px; font-weight: 500; color: #fff;
+  }
+  .cw-gift-item__coin {
+    width: 16px; height: 16px; flex-shrink: 0; object-fit: contain; align-self: center;
+  }
+  /* Selected state */
+  .cw-gift-item--selected {
+    background: linear-gradient(180deg, #130D0E 0%, #171314 77.1%);
+    padding-bottom: 24px;
+  }
+  .cw-gift-item--selected .cw-gift-item__name { display: none; }
+  .cw-gift-item__send {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    height: 24px; display: flex;
+    align-items: center; justify-content: center;
+    border-radius: 0 0 8px 8px;
+    background: radial-gradient(50.2% 100% at 50.17% 0%, #FFF1A8 0%, rgba(255, 241, 168, 0.00) 100%), linear-gradient(180deg, #F9C550 0%, #F6A82A 100%);
+    font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 700;
+    color: #3a1216; text-shadow: 1px 1px 0px #ffcc70; white-space: nowrap;
+    border: none; cursor: pointer; z-index: 2;
+    opacity: 0; pointer-events: none;
+  }
+  .cw-gift-item--selected .cw-gift-item__send { opacity: 1; pointer-events: auto; }
+
+</style>
+</head>
+<body>
+
+<!-- ── Sidebar overlay (mobile) ── -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- ── Sidebar ── -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <span>🎮</span>
+    <span>ABCGame</span>
+  </div>
+  <nav class="sidebar-nav">
+    <a class="nav-link active" href="#">🏠&nbsp; Permainan Terlengkap</a>
+    <a class="nav-link" href="#">✖️&nbsp; Multiplai</a>
+    <a class="nav-link" href="#">▶️&nbsp; Langsung Bermain</a>
+    <a class="nav-link" href="#">⭐&nbsp; Games untuk Anda</a>
+    <a class="nav-link" href="#">📋&nbsp; Taruhan Saya</a>
+
+    <div class="nav-label">Permainan</div>
+    <a class="nav-link" href="#">🎲&nbsp; Hanya di ABCGame</a>
+    <a class="nav-link" href="#">🃏&nbsp; Kasino</a>
+    <a class="nav-link" href="#">🎰&nbsp; Slots</a>
+    <a class="nav-link" href="#">⚡&nbsp; ABCGame Original</a>
+    <a class="nav-link" href="#">📡&nbsp; Live Kasino</a>
+    <a class="nav-link" href="#">🎪&nbsp; Acara Permainan</a>
+    <a class="nav-link" href="#">💥&nbsp; Burst Games</a>
+  </nav>
+</aside>
+
+<!-- ── Main Wrapper ── -->
+<div class="main-wrapper">
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <button class="btn-hamburger" id="btnHamburger" aria-label="Buka menu">☰</button>
+    <div class="navbar-search">
+      <span class="search-icon">🔍</span>
+      <input type="text" placeholder="Cari game..." aria-label="Cari game">
+    </div>
+    <div class="navbar-actions">
+      <button class="btn btn-secondary">Masuk</button>
+      <button class="btn btn-primary">Daftar</button>
+    </div>
+  </header>
+
+  <!-- Content -->
+  <main class="content">
+
+    <!-- Category Chips -->
+    <div class="chips-row" id="chipsRow">
+      <button class="chip active">🏠 Beranda Kasino</button>
+      <button class="chip">⚡ Hanya di ABCGame</button>
+      <button class="chip">🆕 Keluaran Terbaru</button>
+      <button class="chip">🎲 ABCGame Original</button>
+      <button class="chip">🎰 Slots</button>
+      <button class="chip">📡 Live Kasino</button>
+      <button class="chip">🎪 Acara Permainan</button>
+      <button class="chip">💥 Burst Games</button>
+    </div>
+
+    <!-- Hero Banner -->
+    <div class="hero-row">
+      <div class="hero-card" style="background: linear-gradient(135deg, #0161DA, #171921);">
+        <div class="hero-badge">🔥 Promo Utama</div>
+        <div class="hero-title">Bonus Selamat Datang<br>Hingga Rp 10.000.000</div>
+        <div class="hero-desc">Daftar sekarang dan nikmati bonus deposit pertama yang menggiurkan.</div>
+        <button class="btn-hero">Main Sekarang</button>
+      </div>
+      <div class="hero-card" style="background: linear-gradient(135deg, #7C3AED, #0161DA);">
+        <div class="hero-badge">⚡ Eksklusif</div>
+        <div class="hero-title">ABCGame Original<br>Hanya Ada di Sini</div>
+        <div class="hero-desc">Rasakan pengalaman bermain eksklusif dengan permainan buatan kami sendiri.</div>
+        <button class="btn-hero">Coba Gratis</button>
+      </div>
+      <div class="hero-card" style="background: linear-gradient(135deg, #059669, #0161DA);">
+        <div class="hero-badge">🎰 Live Casino</div>
+        <div class="hero-title">Live Kasino<br>Dealer Sungguhan</div>
+        <div class="hero-desc">Bergabung bersama ribuan pemain dan nikmati meja kasino live 24/7.</div>
+        <button class="btn-hero">Bergabung</button>
+      </div>
+    </div>
+
+    <!-- Section: ABCGame Original -->
+    <section class="game-section">
+      <div class="section-header">
+        <span>⚡</span>
+        <h2 class="section-title">ABCGame Original</h2>
+        <a class="section-link" href="#">Lihat Semua →</a>
+      </div>
+      <div class="games-grid" id="originalsGrid"></div>
+    </section>
+
+    <!-- Section: Slots -->
+    <section class="game-section">
+      <div class="section-header">
+        <span>🎰</span>
+        <h2 class="section-title">Slots</h2>
+        <a class="section-link" href="#">Lihat Semua →</a>
+      </div>
+      <div class="games-grid" id="slotsGrid"></div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ══════════════════════════════════════
+     CALL WIDGET
+══════════════════════════════════════ -->
+<div class="cw-widget" id="cwWidget">
+
+  <div class="cw-widget__inner">
+  <!-- Mini state (default saat halaman dibuka) -->
+  <div class="cw-mini" id="cwMini">
+    <div class="cw-mini__header">
+      <div class="cw-mini__left">
+        <img class="cw-mini__icon" src="assets/icon-mini-widget.svg" alt="">
+        <span class="cw-mini__title">Mulai Obrolan Video</span>
+      </div>
+      <img class="cw-mini__expand" src="assets/icon-expand.svg" alt="">
+    </div>
+    <div class="cw-mini__bottom">
+      <div class="cw-mini__avatars" id="cwMiniAvatars"></div>
+    </div>
+  </div>
+
+  <!-- Full state (muncul saat di-expand) -->
+  <div class="cw-full hidden" id="cwFull" style="position:relative">
+  <div class="cw-pip-overlay" id="cwPipOverlay"></div>
+  <div class="cw-pip-header">
+    <div class="cw-pip-header__left">
+      <img class="cw-mini__icon" src="assets/icon-mini-widget.svg" alt="">
+      <span class="cw-pip-header__title">Sedang Berlangsung</span>
+    </div>
+    <button class="cw-pip-header__maximize" id="cwBtnMaximize" title="Maximize">
+      <img src="assets/icon-expand.svg" alt="" width="16" height="16" style="display:block;filter:brightness(0) invert(1)">
+    </button>
+  </div>
+  <div class="cw-header">
+    <!-- Sizer: sets natural height dari SVG -->
+    <img class="cw-header__sizer" src="https://www.figma.com/api/mcp/asset/5665bd8f-5bd0-48c4-9b29-2cc754db05c8.svg" alt="">
+    <!-- Background header (175:2860) -->
+    <div class="cw-header__bg" aria-hidden="true">
+      <img src="https://www.figma.com/api/mcp/asset/5665bd8f-5bd0-48c4-9b29-2cc754db05c8.svg" alt="">
+    </div>
+    <!-- Decor left (172:2598) -->
+    <div class="cw-header__decor-left" aria-hidden="true">
+      <img src="https://www.figma.com/api/mcp/asset/5c8ad921-ded8-4c14-b553-0060a24900f6.svg" alt="">
+    </div>
+    <!-- Decor right (mirrored) -->
+    <div class="cw-header__decor-right" aria-hidden="true">
+      <img src="https://www.figma.com/api/mcp/asset/5c8ad921-ded8-4c14-b553-0060a24900f6.svg" alt="">
+    </div>
+    <!-- Content layer (181:2875) -->
+    <div class="cw-header__content">
+      <div class="cw-header__content-left">
+        <img class="cw-header__vid-icon" src="https://www.figma.com/api/mcp/asset/f421c7a3-909d-455f-b30a-baed961328e1.svg" alt="">
+        <span class="cw-header__title" id="cwHeaderTitle">Mulai Obrolan Video</span>
+      </div>
+      <img class="cw-header__active-logo" src="assets/header-logo-active-call.svg" alt="" aria-hidden="true">
+      <div class="cw-header__actions">
+        <button class="cw-header__icon-btn" id="cwBtnMinimize" title="Minimize">
+          <img src="assets/icon-minimize.svg" width="24" height="24" alt="" style="display:block">
+        </button>
+        <button class="cw-header__close-btn" id="cwBtnClose" title="Close">
+          <img src="https://www.figma.com/api/mcp/asset/8a7daf6d-f7d5-43da-89f8-57128b5ced0c.svg" alt="Close">
+        </button>
+      </div>
+    </div>
+    <!-- Decor bottom center (163:2390) -->
+    <div class="cw-header__decor-bottom" aria-hidden="true">
+      <img src="assets/header-decor-bottom.svg" alt="">
+    </div>
+  </div>
+  <div class="cw-body">
+    <!-- Discover screen -->
+    <div class="cw-discover" id="cwDiscover">
+      <div class="cw-disc-hero">
+        <div class="cw-disc-hero__light-r" aria-hidden="true">
+          <img class="light-desktop" src="assets/dekor-light-red.png" alt="">
+          <img class="light-mobile" src="assets/dekor-light-red-mobile.png" alt="">
+        </div>
+        <div class="cw-disc-hero__light-l" aria-hidden="true">
+          <img class="light-desktop" src="assets/dekor-light-red.png" alt="">
+          <img class="light-mobile" src="assets/dekor-light-red-mobile.png" alt="">
+        </div>
+        <div class="cw-disc-hero__decor-wrap" aria-hidden="true">
+          <div class="cw-disc-hero__decor-l">
+            <img src="assets/decor red left.png" alt="">
+          </div>
+          <div class="cw-disc-hero__decor-r">
+            <img src="assets/decor red left.png" alt="">
+          </div>
+        </div>
+        <div class="cw-disc-hero__content">
+          <div class="cw-disc-hero__badge">
+            <img class="cw-disc-hero__badge-bg1" src="https://www.figma.com/api/mcp/asset/305c6d2b-6f8f-4dc6-9688-47dae0aefdae.svg" alt="">
+            <img class="cw-disc-hero__badge-bg2" src="https://www.figma.com/api/mcp/asset/f9630451-e80a-4859-8fd6-816391e0d4bd.svg" alt="">
+            <div class="cw-disc-hero__badge-content">
+              <img class="cw-disc-hero__badge-star" src="https://www.figma.com/api/mcp/asset/0b8113ce-0b2c-4caa-847b-7d92a4f306e8.svg" alt="">
+              <span class="cw-disc-hero__badge-text">DISCOVER</span>
+              <img class="cw-disc-hero__badge-star" src="https://www.figma.com/api/mcp/asset/92609208-bf0f-4606-8752-1f94ef992069.svg" alt="">
+            </div>
+          </div>
+          <div class="cw-disc-hero__headline-wrap">
+            <span class="cw-disc-hero__headline-line">Temukan teman ngobrol</span>
+            <span class="cw-disc-hero__headline-line">yang cocok untukmu</span>
+          </div>
+        </div>
+      </div>
+      <div class="cw-disc-hero__divider"></div>
+      <div class="cw-disc-grid" id="cwDiscGrid"></div>
+    </div>
+    <!-- Chat Detail screen -->
+    <div class="cw-chat-detail hidden" id="cwChatDetail">
+<div class="cw-chat-detail__card">
+        <div class="cw-chat-detail__subheader">
+          <button class="cw-chat-detail__back" id="cwChatDetailBack" title="Kembali">
+            <img src="assets/icon-chevron-left.svg" width="11" height="19" alt="">
+          </button>
+          <div class="cw-chat-detail__subhdr-avatar-wrap">
+            <img class="cw-chat-detail__subhdr-avatar" id="cwChatDetailHdrAvatar" src="" alt="">
+            <img class="cw-chat-detail__subhdr-dot" id="cwChatDetailHdrDot" src="assets/dot-online.svg" alt="">
+          </div>
+          <span class="cw-chat-detail__subhdr-name" id="cwChatDetailHdrName"></span>
+        </div>
+        <div class="cw-chat-detail__msgs" id="cwChatDetailMsgs"></div>
+        <div class="cw-live-bar">
+          <div class="cw-live-bar__chat-wrap">
+            <input class="cw-live-bar__chat-input cw-chat-detail__live-input" placeholder="Ketik pesan..." maxlength="200"/>
+          </div>
+          <button class="cw-live-bar__icon-btn cw-chat-detail__gift-btn" title="Hadiah">
+            <div style="position:relative;width:20px;height:20px;overflow:hidden;flex-shrink:0;pointer-events:none">
+              <img src="assets/icon-gift.png" style="position:absolute;left:-10%;top:-10%;width:120%;height:120%;max-width:none" alt="">
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+    <!-- Profile bottom sheet -->
+    <div class="cw-profile-sheet hidden" id="cwProfileSheet" aria-modal="true">
+      <div class="cw-profile-sheet__backdrop" id="cwProfileSheetBackdrop"></div>
+      <div class="cw-profile-sheet__panel">
+        <div class="cw-profile-sheet__inner">
+          <div class="cw-profile-sheet__avatar-wrap">
+            <img class="cw-profile-sheet__avatar" id="cwProfileSheetAvatar" src="" alt="">
+          </div>
+          <div class="cw-profile-sheet__name" id="cwProfileSheetName"></div>
+          <div class="cw-profile-sheet__meta">
+            <span class="cw-profile-sheet__meta-item" id="cwProfileSheetUsername"></span>
+            <span class="cw-profile-sheet__meta-item cw-profile-sheet__age">
+              <img src="https://www.figma.com/api/mcp/asset/2329c6c2-62c6-4d1a-ae27-27a503f11b12.svg" width="16" height="16" alt="">
+              <span id="cwProfileSheetAge"></span>
+            </span>
+          </div>
+          <div class="cw-profile-sheet__btns">
+            <button class="cw-profile-sheet__btn cw-profile-sheet__btn--msg" id="cwProfileSheetBtnMsg">Kirim Pesan</button>
+            <button class="cw-profile-sheet__btn cw-profile-sheet__btn--call" id="cwProfileSheetBtnCall">Mulai Panggilan</button>
+          </div>
+          <div class="cw-profile-sheet__promo">
+            <div class="cw-profile-sheet__promo-img-wrap">
+              <img class="cw-profile-sheet__promo-img" src="https://www.figma.com/api/mcp/asset/4849f877-1123-4db0-aad3-36d8318dcc51.png" alt="">
+              <div class="cw-profile-sheet__promo-badge">PROMO</div>
+            </div>
+            <div class="cw-profile-sheet__promo-body">
+              <div class="cw-profile-sheet__promo-tags">
+                <span class="cw-profile-sheet__promo-tag cw-profile-sheet__promo-tag--rec">
+                  <img src="https://www.figma.com/api/mcp/asset/64141e81-f9db-471c-a8eb-8035cc9ad958.svg" alt="">
+                  <span>REKOMENDASI</span>
+                </span>
+                <span class="cw-profile-sheet__promo-tag cw-profile-sheet__promo-tag--game">
+                  <img src="https://www.figma.com/api/mcp/asset/298ed130-4ccf-4df4-80f8-1cde0f35f1b4.svg" alt="">
+                  <span>GATES OF OLYMPUS</span>
+                </span>
+              </div>
+              <div class="cw-profile-sheet__promo-title">20 Free Spin Giveaway</div>
+              <div class="cw-profile-sheet__promo-req">
+                <img src="https://www.figma.com/api/mcp/asset/ad6ce68b-e877-42de-abe5-59f6607951eb.svg" width="12" height="12" alt="">
+                <span style="color:#bf5315">Taruhan harian Rp100.000</span>
+              </div>
+              <div class="cw-profile-sheet__promo-req">
+                <img src="https://www.figma.com/api/mcp/asset/a13833cf-1e45-4b66-8991-1b0adae8dfd4.svg" width="12" height="12" alt="">
+                <span style="color:#1f6e98">Menangkan 20 Free Spin</span>
+              </div>
+            </div>
+            <button class="cw-profile-sheet__promo-play">Play Now</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Chat screen -->
+    <div class="cw-chat hidden" id="cwChatScreen">
+<div class="cw-disc-hero">
+        <div class="cw-disc-hero__light-r" aria-hidden="true">
+          <img class="light-desktop" src="assets/dekor-light-red.png" alt="">
+          <img class="light-mobile" src="assets/dekor-light-red-mobile.png" alt="">
+        </div>
+        <div class="cw-disc-hero__light-l" aria-hidden="true">
+          <img class="light-desktop" src="assets/dekor-light-red.png" alt="">
+          <img class="light-mobile" src="assets/dekor-light-red-mobile.png" alt="">
+        </div>
+        <div class="cw-disc-hero__decor-wrap" aria-hidden="true">
+          <div class="cw-disc-hero__decor-l">
+            <img src="assets/decor red left.png" alt="">
+          </div>
+          <div class="cw-disc-hero__decor-r">
+            <img src="assets/decor red left.png" alt="">
+          </div>
+        </div>
+        <div class="cw-disc-hero__content">
+          <div class="cw-disc-hero__badge">
+            <img class="cw-disc-hero__badge-bg1" src="https://www.figma.com/api/mcp/asset/305c6d2b-6f8f-4dc6-9688-47dae0aefdae.svg" alt="">
+            <img class="cw-disc-hero__badge-bg2" src="https://www.figma.com/api/mcp/asset/f9630451-e80a-4859-8fd6-816391e0d4bd.svg" alt="">
+            <div class="cw-disc-hero__badge-content">
+              <img class="cw-disc-hero__badge-star" src="https://www.figma.com/api/mcp/asset/0b8113ce-0b2c-4caa-847b-7d92a4f306e8.svg" alt="">
+              <span class="cw-disc-hero__badge-text">CHAT</span>
+              <img class="cw-disc-hero__badge-star" src="https://www.figma.com/api/mcp/asset/92609208-bf0f-4606-8752-1f94ef992069.svg" alt="">
+            </div>
+          </div>
+          <div class="cw-disc-hero__headline-wrap">
+            <span class="cw-disc-hero__headline-line">Temukan teman ngobrol</span>
+            <span class="cw-disc-hero__headline-line">yang cocok untukmu</span>
+          </div>
+        </div>
+      </div>
+      <div class="cw-disc-hero__divider"></div>
+      <div class="cw-chat__list" id="cwChatList"></div>
+    </div>
+    <div class="cw-confirm hidden" id="cwConfirm">
+      <img class="cw-confirm__lighting cw-confirm__lighting--left" src="assets/Lighting%20for%20confirmation%20call.png" alt="" aria-hidden="true">
+      <img class="cw-confirm__lighting cw-confirm__lighting--right" src="assets/Lighting%20for%20confirmation%20call.png" alt="" aria-hidden="true">
+<div class="cw-confirm__avatar" id="cwConfirmAvatar"></div>
+      <div class="cw-confirm__name" id="cwConfirmName"></div>
+      <div class="cw-confirm__status">Waiting for confirmation <span class="cw-calling-dots"><span>·</span><span>·</span><span>·</span></span></div>
+      <div class="cw-confirm__end-wrap">
+        <button class="cw-confirm__end-btn" id="cwBtnCancel">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z" fill="#fff" transform="rotate(135 12 12)"/></svg>
+        </button>
+        <span class="cw-confirm__end-label">End Call</span>
+      </div>
+    </div>
+    <div class="cw-call hidden" id="cwActiveCall">
+      <!-- Fullscreen talent bg -->
+      <div class="cw-call__bg" id="cwCallBg"></div>
+      <div class="cw-call__grad-top"></div>
+      <div class="cw-call__grad-bot"></div>
+      <!-- Ticker -->
+      <div class="cw-call__ticker"><div class="cw-call__ticker-inner" id="cwTicker"></div></div>
+      <!-- Topbar -->
+      <div class="cw-call__topbar">
+        <div class="cw-call__topbar-profile" id="cwTopbarProfile" style="cursor:pointer">
+          <div class="cw-call__topbar-avatar" id="cwTopbarAvatar"></div>
+          <span class="cw-call__topbar-name" id="cwTopbarName"></span>
+        </div>
+        <div class="cw-call__topbar-actions">
+          <button class="cw-call__deposit-btn" id="cwBtnDeposit">
+            <img src="assets/icon-deposit-plus.svg" width="20" height="20" alt="" style="display:block;flex-shrink:0">
+            Deposit
+          </button>
+          <button class="cw-call__topbar-icon" id="cwBtnMic" title="Mute">
+            <img src="assets/icon-mic.svg" width="13" height="18" alt="" style="display:block">
+          </button>
+          <button class="cw-call__topbar-icon cw-call__topbar-icon--end" id="cwBtnEnd" title="End Call">
+            <img src="assets/icon-end-call.svg" width="20" height="8" alt="" style="display:block">
+          </button>
+        </div>
+      </div>
+      <!-- Time remaining badge -->
+      <div class="cw-call__time-badge"><img src="https://www.figma.com/api/mcp/asset/25636afd-1c68-42d6-915b-4150defacd72.png" width="16" height="16" alt="" style="display:block;flex-shrink:0"><span>Time remaining: <span class="cw-call__timer" id="cwTimer">10:00</span></span></div>
+      <!-- PiP self-view -->
+      <div class="cw-call__pip"><img src="https://www.figma.com/api/mcp/asset/b2631317-4fc5-4712-be4a-b0b835185a60.png" alt=""></div>
+      <!-- Live chat overlay -->
+      <div class="cw-live-chat" id="cwLiveChat"></div>
+      <!-- Bottom input bar -->
+      <div class="cw-live-bar">
+        <div class="cw-live-bar__chat-wrap">
+          <input class="cw-live-bar__chat-input" placeholder="Ketik pesan..." maxlength="120"/>
+        </div>
+        <button class="cw-live-bar__icon-btn" id="cwBtnGift" title="Hadiah">
+          <div style="position:relative;width:20px;height:20px;overflow:hidden;flex-shrink:0;pointer-events:none">
+            <img src="assets/icon-gift.png" style="position:absolute;left:-10%;top:-10%;width:120%;height:120%;max-width:none" alt="">
+          </div>
+        </button>
+      </div>
+      <!-- Promo toast slot -->
+      <div id="cwPromoSlot"></div>
+    </div>
+  </div>
+  <!-- Bottom navbar (hidden during call) -->
+  <div class="cw-navbar" id="cwNavbar">
+    <div class="cw-navbar__deposit" aria-hidden="true">
+      <div class="cw-navbar__deposit-glow">
+        <img src="assets/navbar-deposit-glow.svg" alt="">
+      </div>
+      <div class="cw-navbar__deposit-wheel">
+        <img src="assets/navbar-roulette.png" alt="">
+      </div>
+      <div class="cw-navbar__deposit-btn">
+        <span>DEPOSIT</span>
+      </div>
+    </div>
+    <div class="cw-navbar__menu">
+      <button class="cw-navbar__tab cw-navbar__tab--active" id="cwTabDiscover">
+        <span class="cw-navbar__icon" style="-webkit-mask-image:url('assets/navbar-icon-discover.svg');mask-image:url('assets/navbar-icon-discover.svg')"></span>
+        <span>Discover</span>
+      </button>
+      <div class="cw-navbar__menu-spacer" aria-hidden="true"></div>
+      <button class="cw-navbar__tab" id="cwTabChat">
+        <span class="cw-navbar__icon" style="-webkit-mask-image:url('assets/navbar-icon-chat.svg');mask-image:url('assets/navbar-icon-chat.svg')"></span>
+        <span>Chat</span>
+      </button>
+    </div>
+    <div class="cw-navbar__bg" aria-hidden="true">
+      <img class="bg-desktop" src="assets/navbar-bg.svg" alt="">
+      <img class="bg-tablet" src="assets/navbar-bg-tablet.svg" alt="">
+      <img class="bg-mobile" src="assets/navbar-bg-mobile.svg" alt="">
+    </div>
+  </div>
+  <!-- Talent Profile Bottom Sheet -->
+  <div class="cw-profile-sheet hidden" id="cwProfileSheet">
+    <div class="cw-profile-sheet__panel">
+      <div class="cw-profile-sheet__avatar-ring">
+        <img class="cw-profile-sheet__avatar" id="cwProfileSheetAvatar" src="" alt="">
+      </div>
+      <div class="cw-profile-sheet__info">
+        <span class="cw-profile-sheet__name" id="cwProfileSheetName"></span>
+        <div class="cw-profile-sheet__meta">
+          <span class="cw-profile-sheet__username" id="cwProfileSheetUsername"></span>
+          <div class="cw-profile-sheet__age-row">
+            <img src="assets/icon-age.svg" width="16" height="16" alt="" style="display:block">
+            <span>21</span>
+          </div>
+          <div class="cw-profile-sheet__country-row">
+            <img src="assets/flag-us.png" width="16" height="16" alt="" style="display:block;border-radius:2px;object-fit:cover">
+            <span>United States</span>
+          </div>
+        </div>
+      </div>
+      <div class="cw-profile-sheet__btns">
+        <button class="cw-profile-sheet__msg-btn">Kirim Pesan</button>
+        <button class="cw-btn-call" id="cwProfileSheetCallBtn">Mulai Panggilan</button>
+      </div>
+      <div class="cw-profile-sheet__promo">
+        <div class="cw-profile-sheet__promo-thumb">
+          <img src="assets/promo-game-thumb.png" alt="">
+          <div class="cw-profile-sheet__promo-badge-promo">PROMO</div>
+        </div>
+        <div class="cw-profile-sheet__promo-info">
+          <div class="cw-profile-sheet__promo-tags">
+            <div class="cw-profile-sheet__promo-tag cw-profile-sheet__promo-tag--rekom">
+              <img src="assets/badge-rekomendasi.svg" alt="">
+              <span>REKOMENDASI</span>
+            </div>
+            <div class="cw-profile-sheet__promo-tag cw-profile-sheet__promo-tag--game">
+              <img src="assets/badge-game.svg" alt="">
+              <span>GATES OF OLYMPUS</span>
+            </div>
+          </div>
+          <div class="cw-profile-sheet__promo-title">20 Free Spin Giveaway</div>
+          <div class="cw-profile-sheet__promo-req">
+            <img src="assets/icon-promo-fire.svg" alt="">
+            <span>Taruhan harian Rp100.000</span>
+          </div>
+          <div class="cw-profile-sheet__promo-prize">
+            <img src="assets/icon-promo-gift.svg" alt="">
+            <span>Menangkan 20 Free Spin</span>
+          </div>
+        </div>
+        <button class="cw-profile-sheet__promo-play" id="cwPromoPlayBtn">Play Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gift bottom sheet (global overlay, works in active call & chat detail) -->
+  <div class="cw-gift-sheet hidden" id="cwGiftSheet">
+    <div class="cw-gift-sheet__panel">
+      <div class="cw-gift-sheet__header">
+        <img src="https://www.figma.com/api/mcp/asset/a9e73bbf-1482-4173-833e-171acab983f4.png" width="18" height="18" alt="" style="flex-shrink:0">
+        <div class="cw-gift-sheet__header-text-wrap">
+          <span class="cw-gift-sheet__header-text" id="cwGiftHeaderText">Beri hadiah untuk mendapatkan perhatiannya &nbsp;&nbsp;&nbsp;•&nbsp;&nbsp;&nbsp; Beri hadiah untuk mendapatkan perhatiannya &nbsp;&nbsp;&nbsp;•&nbsp;&nbsp;&nbsp;</span>
+        </div>
+      </div>
+      <div class="cw-gift-sheet__content">
+        <div class="cw-gift-sheet__grid" id="cwGiftGrid"></div>
+      </div>
+    </div>
+  </div>
+  </div><!-- /cw-full -->
+
+  </div><!-- /cw-widget__inner -->
+</div><!-- /cw-widget -->
+
+<script>
+  // ── Hamburger / sidebar toggle ──
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebarOverlay');
+  const btnHamburger = document.getElementById('btnHamburger');
+
+  function openSidebar() {
+    sidebar.classList.add('open');
+    overlay.classList.add('visible');
+  }
+  function closeSidebar() {
+    sidebar.classList.remove('open');
+    overlay.classList.remove('visible');
+  }
+
+  btnHamburger.addEventListener('click', () => {
+    sidebar.classList.contains('open') ? closeSidebar() : openSidebar();
+  });
+  overlay.addEventListener('click', closeSidebar);
+
+  // ── Chip active toggle ──
+  document.getElementById('chipsRow').addEventListener('click', function(e) {
+    const chip = e.target.closest('.chip');
+    if (!chip) return;
+    this.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+  });
+
+  // ── Sidebar nav active toggle ──
+  document.querySelectorAll('.nav-link').forEach(link => {
+    link.addEventListener('click', function(e) {
+      e.preventDefault();
+      document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+
+  // ── HTML escape helper ──
+  function esc(str) {
+    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // ── Game card factory ──
+  function makeCard(game) {
+    return `
+      <div class="game-card">
+        <div class="game-thumb" style="background:${esc(game.bg)};">${esc(game.emoji)}</div>
+        <div class="game-info">
+          <div class="game-name">${esc(game.name)}</div>
+          <div class="game-players">${esc(game.players)} pemain</div>
+        </div>
+      </div>
+    `;
+  }
+
+  // ── ABCGame Originals data ──
+  const originals = [
+    { name: 'Dice',   players: '3.590', bg: '#0161DA', emoji: '🎲' },
+    { name: 'Mines',  players: '2.341', bg: '#26B94C', emoji: '💣' },
+    { name: 'Crash',  players: '1.829', bg: '#FD213A', emoji: '🚀' },
+    { name: 'Plinko', players: '4.102', bg: '#7C3AED', emoji: '🎯' },
+    { name: 'Limbo',  players: '987',   bg: '#F59E0B', emoji: '♾️' },
+    { name: 'Hilo',   players: '1.234', bg: '#0891B2', emoji: '🃏' },
+  ];
+
+  // ── Slots data ──
+  const slots = [
+    { name: 'Gates of Olympus', players: '5.203', bg: '#7C3AED', emoji: '⚡' },
+    { name: 'Sweet Bonanza',    players: '3.781', bg: '#EC4899', emoji: '🍬' },
+    { name: 'Starlight',        players: '2.109', bg: '#1D4ED8', emoji: '⭐' },
+    { name: 'Book of Dead',     players: '1.654', bg: '#92400E', emoji: '📖' },
+    { name: 'Wanted Dead',      players: '2.890', bg: '#B45309', emoji: '🤠' },
+    { name: 'Big Bass',         players: '1.432', bg: '#0369A1', emoji: '🎣' },
+  ];
+
+  document.getElementById('originalsGrid').innerHTML = originals.map(makeCard).join('');
+  document.getElementById('slotsGrid').innerHTML = slots.map(makeCard).join('');
+
+  /* ══════════════════════════════════════
+     CALL WIDGET JS
+  ══════════════════════════════════════ */
+  const TICKER_WINS = [
+    { user: 'AndrewBet88',   game: 'Gates of Olympus', prize: 'Rp 4.750.000' },
+    { user: 'RajaSlot777',   game: 'Sweet Bonanza',    prize: 'Rp 12.300.000' },
+    { user: 'LuckyPlayer99', game: 'Starlight Princess',prize: 'Rp 2.200.000' },
+    { user: 'BintangMas99',  game: 'Wild West Gold',   prize: 'Rp 8.600.000' },
+    { user: 'SilverWolf21',  game: 'Book of Dead',     prize: 'Rp 1.900.000' },
+    { user: 'JackpotKing',   game: 'Aztec Bonanza',    prize: 'Rp 25.000.000' },
+    { user: 'MegaWin2024',   game: 'Big Bass Splash',  prize: 'Rp 3.450.000' },
+    { user: 'SpinMaster88',  game: 'Dog House Megaways',prize: 'Rp 7.100.000' },
+  ];
+
+  function renderTicker() {
+    const el = document.getElementById('cwTicker');
+    if (!el) return;
+    const makeItem = w =>
+      `<span class="cw-call__ticker-item">🏆 <span class="cw-call__ticker-user">${esc(w.user)}</span> menang <span class="cw-call__ticker-prize">${esc(w.prize)}</span> di ${esc(w.game)}</span><span class="cw-call__ticker-sep">•</span>`;
+    const items = [...TICKER_WINS, ...TICKER_WINS].map(makeItem).join('');
+    el.innerHTML = items;
+  }
+
+  const TALENTS = [
+    { id: 1,  name: 'Alya Putri',         photo: 'assets/td-alya.png',   status: 'online', pricePerMinute: 5000  },
+    { id: 2,  name: 'Nadia Safira',        photo: 'assets/td-nadia.png',  status: 'online', pricePerMinute: 7500  },
+    { id: 3,  name: 'Citra Maharani',      photo: 'assets/td-citra.png',  status: 'online', pricePerMinute: 10000 },
+    { id: 4,  name: 'Anisa Dwi Lestari',   photo: 'assets/td-anisa.png',  status: 'busy',   pricePerMinute: 8000  },
+    { id: 5,  name: 'Rania Oktaviani',     photo: 'assets/td-rania.png',  status: 'online', pricePerMinute: 6000  },
+    { id: 6,  name: 'Salsa Nabila',        photo: 'assets/td-salsa.png',  status: 'online', pricePerMinute: 9000  },
+    { id: 7,  name: 'Dinda Ayu',           photo: 'assets/td-dinda.png',  status: 'busy',   pricePerMinute: 7000  },
+    { id: 8,  name: 'Keisya Amalia Putri', photo: 'assets/td-keisya.png', status: 'online', pricePerMinute: 6500  },
+    { id: 9,  name: 'Fira Nur Azzahra',    photo: 'assets/td-fira.png',   status: 'online', pricePerMinute: 5500  },
+    { id: 10, name: 'Tiara Salsabila',     photo: 'assets/td-tiara.png',  status: 'online', pricePerMinute: 8500  },
+  ];
+
+  let cwState = { callState: 'discover', selectedTalent: null, callSeconds: 0, callTimer: null, chatTimer: null, chatIdx: 0 };
+
+  const $cw = id => document.getElementById(id);
+  const cw = {
+    widget:       $cw('cwWidget'),
+    mini:         $cw('cwMini'),
+    miniAvatars:  $cw('cwMiniAvatars'),
+    full:         $cw('cwFull'),
+    headerTitle:  $cw('cwHeaderTitle'),
+    btnBack:      null,
+    btnClose:     $cw('cwBtnClose'),
+    discover:     $cw('cwDiscover'),
+    confirm:      $cw('cwConfirm'),
+    confirmAvatar:$cw('cwConfirmAvatar'),
+    confirmName:  $cw('cwConfirmName'),
+    confirmPrice: null,
+    chatScreen:   $cw('cwChatScreen'),
+    chatDetail:   $cw('cwChatDetail'),
+    activeCall:   $cw('cwActiveCall'),
+    callAvatar:   null,
+    callName:     null,
+    timer:        $cw('cwTimer'),
+    btnCancel:    $cw('cwBtnCancel'),
+    btnCallNow:   null,
+    btnEnd:       $cw('cwBtnEnd'),
+  };
+
+  function cwFmt(n)      { return new Intl.NumberFormat('id-ID').format(n); }
+  function cwFmtTimer(s) { return String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0'); }
+
+  function cwOpen() {
+    const rect = cw.widget.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+
+    cw.widget.classList.add('cw-expanded');
+    cw.mini.classList.add('hidden');
+    cw.full.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+
+    const t = Math.round(rect.top);
+    const r = Math.round(vw - rect.right);
+    const b = Math.round(vh - rect.bottom);
+    const l = Math.round(rect.left);
+
+    cw.widget.animate([
+      { clipPath: `inset(${t}px ${r}px ${b}px ${l}px round 16px)` },
+      { clipPath: `inset(0px 0px 0px 0px round 0px)` }
+    ], {
+      duration: 420,
+      easing: 'cubic-bezier(0.32, 0.72, 0, 1)',
+      fill: 'none'
+    });
+  }
+
+  function cwClose() {
+    if (cwState.callState === 'active') cwEndCall();
+    cw.widget.classList.remove('cw-expand-anim');
+    cw.widget.classList.add('cw-collapse-anim');
+    cw.widget.addEventListener('animationend', () => {
+      cw.widget.classList.remove('cw-expanded', 'cw-collapse-anim');
+      cw.full.classList.add('hidden');
+      cw.mini.classList.remove('hidden');
+      document.body.style.overflow = '';
+      cwShowView('discover');
+    }, { once: true });
+  }
+
+  function renderMiniAvatars() {
+    const online = TALENTS.filter(t => t.status === 'online');
+    const bottom = document.querySelector('.cw-mini__bottom');
+    cw.miniAvatars.innerHTML = online.slice(0, 3).map(t =>
+      `<div class="cw-mini__avatar"><img src="${esc(t.photo)}" alt="${esc(t.name)}"></div>`
+    ).join('');
+    // label lives next to avatars in bottom row
+    let lbl = bottom && bottom.querySelector('.cw-mini__label');
+    if (!lbl && bottom) {
+      lbl = document.createElement('span');
+      lbl.className = 'cw-mini__label';
+      bottom.appendChild(lbl);
+    }
+    if (lbl) lbl.textContent = `${online.length} Talent Online`;
+
+  }
+
+  function renderTalents() {
+    const grid = document.getElementById('cwDiscGrid');
+    if (!grid) return;
+    const DOT_ONLINE  = 'assets/dot-online.svg';
+    const DOT_BUSY    = 'assets/dot-busy.svg';
+    const DOT_OFFLINE = 'assets/dot-offline.svg';
+    function dotSrc(status) {
+      if (status === 'busy')   return DOT_BUSY;
+      if (status === 'offline') return DOT_OFFLINE;
+      return DOT_ONLINE;
+    }
+    function cardHTML(t) {
+      const unavail = t.status === 'busy' || t.status === 'offline';
+      return `<div class="cw-talent-card">
+        <div class="cw-talent-card__photo-wrap" data-profile-id="${t.id}" style="cursor:pointer">
+          <img class="cw-talent-card__photo" src="${esc(t.photo)}" alt="${esc(t.name)}" loading="eager">
+          <img class="cw-talent-card__overlay" src="assets/photo-overlay.svg" alt="">
+          <span class="cw-talent-card__name-overlay">${esc(t.name)}</span>
+          <img class="cw-talent-card__dot" src="${dotSrc(t.status)}" alt="${esc(t.status)}">
+        </div>
+        <button class="cw-btn-call${unavail ? ' cw-btn-call--unavailable' : ''}" data-call-id="${t.id}">Mulai Panggilan</button>
+      </div>`;
+    }
+    grid.innerHTML = TALENTS.map(cardHTML).join('');
+    grid.querySelectorAll('[data-call-id]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const talent = TALENTS.find(t => t.id === +btn.dataset.callId);
+        if (talent && talent.status === 'online') cwOpenConfirm(talent);
+      });
+    });
+    grid.querySelectorAll('[data-profile-id]').forEach(wrap => {
+      wrap.addEventListener('click', () => {
+        const talent = TALENTS.find(t => t.id === +wrap.dataset.profileId);
+        if (talent) cwOpenProfileSheet(talent);
+      });
+    });
+  }
+
+  /* ── Talent Profile Sheet ── */
+  const profileSheet = document.getElementById('cwProfileSheet');
+
+  profileSheet.addEventListener('click', e => {
+    if (!e.target.closest('.cw-profile-sheet__panel')) cwCloseProfileSheet();
+  });
+
+  document.getElementById('cwPromoPlayBtn').addEventListener('click', () => {
+    cwCloseProfileSheet();
+    if (cwState.callState === 'active') {
+      cwMinimizePip();
+    } else {
+      cwClose();
+    }
+  });
+
+  document.getElementById('cwBtnDeposit').addEventListener('click', () => {
+    cwMinimizePip();
+  });
+
+  document.getElementById('cwTopbarProfile').addEventListener('click', () => {
+    const t = cwState.selectedTalent;
+    if (t) cwOpenProfileSheet(t);
+  });
+
+  function cwOpenProfileSheet(talent) {
+    document.getElementById('cwProfileSheetAvatar').src = talent.photo;
+    document.getElementById('cwProfileSheetAvatar').alt = talent.name;
+    document.getElementById('cwProfileSheetName').textContent = talent.name;
+    document.getElementById('cwProfileSheetUsername').textContent = '@' + talent.name.split(' ')[0].toLowerCase();
+    const callBtn = document.getElementById('cwProfileSheetCallBtn');
+    if (talent.status !== 'online') {
+      callBtn.classList.add('cw-btn-call--unavailable');
+    } else {
+      callBtn.classList.remove('cw-btn-call--unavailable');
+    }
+    callBtn.onclick = () => {
+      cwCloseProfileSheet();
+      if (talent.status === 'online') cwOpenConfirm(talent);
+    };
+    const msgBtn = profileSheet.querySelector('.cw-profile-sheet__msg-btn');
+    msgBtn.onclick = () => {
+      cwCloseProfileSheet();
+      cwOpenChatDetail(talent);
+    };
+    profileSheet.classList.remove('hidden');
+  }
+
+  function cwCloseProfileSheet() {
+    profileSheet.classList.add('hidden');
+  }
+
+
+  function cwShowView(view) {
+    cw.discover.classList.add('hidden');
+    cw.chatScreen.classList.add('hidden');
+    cw.chatDetail.classList.add('hidden');
+    cw.confirm.classList.add('hidden');
+    cw.activeCall.classList.add('hidden');
+    const navbar = document.getElementById('cwNavbar');
+    const tabDiscover = document.getElementById('cwTabDiscover');
+    const tabChat = document.getElementById('cwTabChat');
+    if (view === 'discover') {
+      cw.discover.classList.remove('hidden');
+      cw.headerTitle.textContent = 'Mulai Obrolan Video';
+      if (navbar) navbar.style.display = '';
+      if (tabDiscover) tabDiscover.classList.add('cw-navbar__tab--active');
+      if (tabChat) tabChat.classList.remove('cw-navbar__tab--active');
+    } else if (view === 'chat') {
+      cw.chatScreen.classList.remove('hidden');
+      cw.headerTitle.textContent = 'Mulai Obrolan Video';
+      if (navbar) navbar.style.display = '';
+      if (tabDiscover) tabDiscover.classList.remove('cw-navbar__tab--active');
+      if (tabChat) tabChat.classList.add('cw-navbar__tab--active');
+    } else if (view === 'chat-detail') {
+      cw.chatDetail.classList.remove('hidden');
+      cw.headerTitle.textContent = 'Mulai Obrolan Video';
+      if (navbar) navbar.style.display = 'none';
+      if (tabDiscover) tabDiscover.classList.remove('cw-navbar__tab--active');
+      if (tabChat) tabChat.classList.add('cw-navbar__tab--active');
+    } else if (view === 'calling') {
+      cw.confirm.classList.remove('hidden');
+      cw.headerTitle.textContent = 'Panggilan Video';
+      if (navbar) navbar.style.display = 'none';
+    } else if (view === 'active') {
+      cw.activeCall.classList.remove('hidden');
+      cw.headerTitle.textContent = 'ABCGame';
+      if (navbar) navbar.style.display = 'none';
+    }
+    cwState.callState = view;
+  }
+
+  let cwCallingTimer = null;
+
+  function cwOpenConfirm(talent) {
+    cwState.selectedTalent = talent;
+    // Set avatar: photo if available, else initials
+    cw.confirmAvatar.innerHTML = '';
+    const img = document.createElement('img');
+    img.src = talent.photo;
+    img.alt = talent.name;
+    img.onerror = () => {
+      img.remove();
+      cw.confirmAvatar.style.background = talent.color || '#7c3aed';
+      const span = document.createElement('span');
+      span.textContent = talent.initials || talent.name.slice(0,2).toUpperCase();
+      span.style.cssText = 'font-size:48px;font-weight:700;color:#fff';
+      cw.confirmAvatar.appendChild(span);
+    };
+    cw.confirmAvatar.appendChild(img);
+    cw.confirmName.textContent = talent.name;
+    cwShowView('calling');
+    // Auto-connect after 3.5s
+    clearTimeout(cwCallingTimer);
+    cwCallingTimer = setTimeout(() => cwStartCall(), 3500);
+  }
+
+  const CALL_DURATION = 600; // 10 minutes countdown
+
+  function cwStartCall() {
+    const t = cwState.selectedTalent;
+    if (!t) return;
+    // Set fullscreen background
+    const bg = document.getElementById('cwCallBg');
+    if (bg) bg.style.backgroundImage = `url('${t.photo}')`;
+    // Topbar avatar
+    const av = document.getElementById('cwTopbarAvatar');
+    if (av) {
+      av.innerHTML = '';
+      const img = document.createElement('img');
+      img.src = t.photo;
+      img.onerror = () => { av.style.background = t.color || '#7c3aed'; av.textContent = (t.name||'').slice(0,2).toUpperCase(); img.remove(); };
+      av.appendChild(img);
+    }
+    const nm = document.getElementById('cwTopbarName');
+    if (nm) nm.textContent = t.name;
+    cwShowView('active');
+    cwState.callSeconds = CALL_DURATION;
+    cw.timer.textContent = cwFmtTimer(CALL_DURATION);
+    cwState.callTimer = setInterval(() => {
+      cwState.callSeconds--;
+      cw.timer.textContent = cwFmtTimer(Math.max(0, cwState.callSeconds));
+      if (cwState.callSeconds <= 0) cwEndCall();
+    }, 1000);
+    cwStartChat(t);
+    setTimeout(cwStartPromos, 2000);
+  }
+
+  function cwEndCall() {
+    clearInterval(cwState.callTimer);
+    clearInterval(cwState.chatTimer);
+    cwState.callTimer = null; cwState.callSeconds = 0; cwState.selectedTalent = null;
+    cwState.chatTimer = null; cwState.chatIdx = 0;
+    cwStopPromos();
+    const chat = document.getElementById('cwLiveChat');
+    if (chat) chat.innerHTML = '';
+    cwShowView('discover');
+  }
+
+  /* ── Promo toast ── */
+  const PROMO_TOAST = {
+    img: 'https://www.figma.com/api/mcp/asset/d43ed5ec-b90c-45ce-9d1e-76baf203f190.png',
+    badge1Bg: 'https://www.figma.com/api/mcp/asset/a490e2f8-0db5-434e-9ad0-d3cabccf4ead.svg',
+    badge1Text: 'REKOMENDASI',
+    badge1W: '86px',
+    badge2Bg: 'https://www.figma.com/api/mcp/asset/1e10efd4-0882-4ea3-a5ea-5528f0d1a9b2.svg',
+    badge2Text: 'GATES OF OLYMPUS',
+    badge2W: '114px',
+    title: '20 Free Spin Giveaway',
+    fireIcon: 'https://www.figma.com/api/mcp/asset/b3a9aa5f-c2db-4528-9fd2-5341bec1b5eb.svg',
+    fireText: 'Taruhan harian Rp100.000',
+    rewardIconParts: [
+      { src: 'https://www.figma.com/api/mcp/asset/173742f5-d4fc-405b-8167-b0eab37e3b78.svg', style: 'top:55.53%;right:7.25%;bottom:0;left:7.25%' },
+      { src: 'https://www.figma.com/api/mcp/asset/42289003-6db9-416b-a629-4eb7ab6cbd35.svg', style: 'top:26.31%;right:1.97%;bottom:49.73%;left:1.97%' },
+      { src: 'https://www.figma.com/api/mcp/asset/fab8ac91-3bd2-4859-b4f5-d570e069928e.svg', style: 'top:0;right:51.54%;bottom:77.15%;left:13.43%' },
+      { src: 'https://www.figma.com/api/mcp/asset/bc78a6e2-062c-411c-b36f-c9af0d3b7ebe.svg', style: 'top:0;right:13.33%;bottom:77.15%;left:51.65%' },
+    ],
+    rewardText: 'Menangkan 20 Free Spin',
+    closeIcon: 'https://www.figma.com/api/mcp/asset/106b8ede-b58f-4749-8431-a5c4e06d9a3d.svg',
+    btn: 'Play Now',
+  };
+
+  let cwPromoTimer  = null;
+  let cwPromoAutoId = null;
+
+  function cwShowPromoToast() {
+    const slot = document.getElementById('cwPromoSlot');
+    if (!slot) return;
+
+    // dismiss previous if still visible
+    const prev = slot.querySelector('.cw-promo-toast');
+    if (prev) prev.remove();
+
+    const el = document.createElement('div');
+    el.className = 'cw-promo-toast';
+    el.innerHTML = `
+      <div class="cw-promo-toast__inner">
+        <div class="cw-promo-toast__img-wrap">
+          <img src="${PROMO_TOAST.img}" alt="">
+          <div class="cw-promo-toast__promo-badge">PROMO</div>
+        </div>
+        <div class="cw-promo-toast__body">
+          <div class="cw-promo-toast__badges">
+            <div class="cw-promo-toast__badge cw-promo-toast__badge--rekom" style="width:${PROMO_TOAST.badge1W}">
+              <img class="badge-bg" src="${PROMO_TOAST.badge1Bg}" alt="">
+              <span>${PROMO_TOAST.badge1Text}</span>
+            </div>
+            <div class="cw-promo-toast__badge cw-promo-toast__badge--game" style="width:${PROMO_TOAST.badge2W}">
+              <img class="badge-bg" src="${PROMO_TOAST.badge2Bg}" alt="">
+              <span>${PROMO_TOAST.badge2Text}</span>
+            </div>
+          </div>
+          <div class="cw-promo-toast__text-group">
+          <div class="cw-promo-toast__title">${esc(PROMO_TOAST.title)}</div>
+          <div class="cw-promo-toast__info">
+            <div class="cw-promo-toast__row cw-promo-toast__row--fire">
+              <img src="${PROMO_TOAST.fireIcon}" alt="">
+              <span>${esc(PROMO_TOAST.fireText)}</span>
+            </div>
+            <div class="cw-promo-toast__row cw-promo-toast__row--reward">
+              <span style="position:relative;display:inline-block;width:12px;height:12px;flex-shrink:0">${PROMO_TOAST.rewardIconParts.map(p=>`<img src="${p.src}" alt="" style="position:absolute;${p.style};max-width:none;display:block;width:auto;height:auto">`).join('')}</span>
+              <span>${esc(PROMO_TOAST.rewardText)}</span>
+            </div>
+          </div>
+          </div>
+        </div>
+      </div>
+      <button class="cw-promo-toast__btn">${esc(PROMO_TOAST.btn)}</button>
+      <button class="cw-promo-toast__close"><img src="${PROMO_TOAST.closeIcon}" alt="✕"></button>`;
+
+    slot.appendChild(el);
+    // trigger transition after paint
+    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('cw-toast-visible')));
+
+    const dismiss = () => {
+      if (!el.parentNode) return;
+      el.classList.remove('cw-toast-visible');
+      el.classList.add('cw-toast-out');
+      setTimeout(() => el.remove(), 200);
+    };
+
+    el.querySelector('.cw-promo-toast__close').addEventListener('click', () => {
+      clearTimeout(cwPromoAutoId);
+      dismiss();
+    });
+    el.querySelector('.cw-promo-toast__btn').addEventListener('click', dismiss);
+
+    // auto-dismiss after 5.5s (just before next 8s cycle)
+    cwPromoAutoId = setTimeout(dismiss, 5500);
+  }
+
+  function cwStartPromos() {
+    cwShowPromoToast();
+    cwPromoTimer = setInterval(cwShowPromoToast, 8000);
+  }
+
+  function cwStopPromos() {
+    clearInterval(cwPromoTimer);
+    cwPromoTimer = null;
+    const slot = document.getElementById('cwPromoSlot');
+    if (slot) slot.innerHTML = '';
+  }
+
+  /* ── Live chat ── */
+  const DUMMY_CHAT = [
+    { from: 'talent', text: 'Haii selamat datang! 👋😊' },
+    { from: 'me',     text: 'Hai kak, aku baru pertama kali nih' },
+    { from: 'talent', text: 'Wah selamat datang ya! Tenang aja aku guide kamu 🎰' },
+    { from: 'me',     text: 'Kak enaknya main apa ya buat pemula?' },
+    { from: 'talent', text: 'Coba Sweet Bonanza dulu, volatilitas medium bagus buat belajar 😉' },
+    { from: 'me',     text: 'Ooh oke kak, makasih sarannya!' },
+    { from: 'talent', text: 'Sama-sama! Jangan lupa deposit dulu ya biar bisa main 💰' },
+    { from: 'me',     text: 'Haha iya kak ntar aku deposit 😄' },
+    { from: 'talent', text: 'Sip! Kalau ada yang mau ditanya tanya aja ke aku ya 🥰' },
+    { from: 'me',     text: 'Kak bisa share strategi andalan kak ga?' },
+    { from: 'talent', text: 'Boleh dong! Modal kecil dulu, main di bet rendah, kalau udah free spin baru naikin 🎯' },
+    { from: 'me',     text: 'Wah mantap kak, thanks banyak yaa! 🙏' },
+    { from: 'talent', text: 'Semangat ya! Semoga jackpot hari ini 🍀✨' },
+  ];
+
+  function cwAddChatMsg(msg) {
+    const chat = document.getElementById('cwLiveChat');
+    if (!chat) return;
+    const isMe     = msg.from === 'me';
+    const isTalent = msg.from === 'talent';
+    const talentName = cwState.selectedTalent ? cwState.selectedTalent.name : 'Talent';
+    const nameLabel  = isMe ? 'Kamu' : isTalent ? talentName : (msg.name || 'Viewer');
+    const nameClass  = isTalent ? 'cw-chat-msg__name--talent' : isMe ? 'cw-chat-msg__name--me' : 'cw-chat-msg__name--viewer';
+    const talentPhoto = cwState.selectedTalent ? cwState.selectedTalent.photo : '';
+    const mePhoto = 'https://www.figma.com/api/mcp/asset/b2631317-4fc5-4712-be4a-b0b835185a60.png';
+    const avatarSrc = isTalent ? talentPhoto : mePhoto;
+    const div = document.createElement('div');
+    div.className = msg.gift ? 'cw-chat-msg cw-chat-msg--gift' : 'cw-chat-msg';
+    const bodyContent = msg.gift
+      ? `<span class="cw-chat-msg__name ${nameClass}">${esc(nameLabel)}</span>
+         <span class="cw-chat-msg__text cw-chat-msg__text--gift">
+           <img src="${msg.gift.img}" class="cw-chat-msg__gift-icon" alt="${esc(msg.gift.name)}">
+           Mengirim ${esc(msg.gift.name)}
+           <img src="${COIN_IMG}" class="cw-chat-msg__gift-coin" alt=""> ${msg.gift.price}
+         </span>`
+      : `<span class="cw-chat-msg__name ${nameClass}">${esc(nameLabel)}</span><span class="cw-chat-msg__text">${esc(msg.text)}</span>`;
+    div.innerHTML = `<div class="cw-chat-msg__avatar"><img src="${avatarSrc}" alt=""></div><div class="cw-chat-msg__body">${bodyContent}</div>`;
+    chat.appendChild(div);
+    while (chat.children.length > 10) chat.removeChild(chat.firstChild);
+  }
+
+  function cwStartChat(talent) {
+    cwState.chatIdx = 0;
+    const delays = [800, 2200, 3800, 5500, 7000, 9000, 11000, 13500, 15500, 17000, 19500, 21000, 23000, 25000, 27000, 29000, 31000, 33500, 36000, 38000, 40500];
+    delays.forEach((d, i) => {
+      setTimeout(() => {
+        if (cwState.callState !== 'active') return;
+        cwAddChatMsg(DUMMY_CHAT[i % DUMMY_CHAT.length]);
+      }, d);
+    });
+  }
+
+  document.querySelector('.cw-live-bar__chat-input').addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    const val = e.target.value.trim();
+    if (!val || cwState.callState !== 'active') return;
+    cwAddChatMsg({ from: 'me', text: val });
+    e.target.value = '';
+  });
+
+  function cwMinimizePip() {
+    if (cwState.callState !== 'active') return;
+    const widget = document.getElementById('cwWidget');
+    const overlay = document.getElementById('cwPipOverlay');
+    const photo = cwState.selectedTalent ? cwState.selectedTalent.photo : '';
+    if (overlay) overlay.style.backgroundImage = `url('${photo}')`;
+    widget.classList.remove('cw-expanded');
+    widget.classList.add('cw-pip');
+    document.body.style.overflow = '';
+  }
+  function cwRestoreFromPip() {
+    const widget = document.getElementById('cwWidget');
+    if (!widget.classList.contains('cw-pip')) return;
+
+    const rect = widget.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+
+    widget.classList.remove('cw-pip');
+    widget.classList.add('cw-expanded');
+    document.body.style.overflow = 'hidden';
+
+    const t = Math.round(rect.top);
+    const r = Math.round(vw - rect.right);
+    const b = Math.round(vh - rect.bottom);
+    const l = Math.round(rect.left);
+
+    widget.animate([
+      { clipPath: `inset(${t}px ${r}px ${b}px ${l}px round 16px)` },
+      { clipPath: `inset(0px 0px 0px 0px round 0px)` }
+    ], {
+      duration: 400,
+      easing: 'cubic-bezier(0.32, 0.72, 0, 1)',
+      fill: 'none'
+    });
+  }
+
+  cw.mini.addEventListener('click', cwOpen);
+
+  cw.btnClose.addEventListener('click',  cwClose);
+  if (cw.btnBack) cw.btnBack.addEventListener('click', () => { if (cwState.callState === 'confirmation') cwShowView('discover'); });
+  cw.btnCancel.addEventListener('click', () => { clearTimeout(cwCallingTimer); cwShowView('discover'); });
+  if (cw.btnEnd) cw.btnEnd.addEventListener('click', cwEndCall);
+
+  document.getElementById('cwBtnMinimize')?.addEventListener('click', e => { e.stopPropagation(); cwMinimizePip(); });
+  document.getElementById('cwBtnMaximize')?.addEventListener('click', e => { e.stopPropagation(); cwRestoreFromPip(); });
+  document.querySelector('.cw-call__deposit-btn')?.addEventListener('click', e => { e.stopPropagation(); cwMinimizePip(); });
+  document.addEventListener('click', e => {
+    if (e.target.closest('.cw-promo-toast__btn')) cwMinimizePip();
+  });
+  document.getElementById('cwWidget')?.addEventListener('click', () => {
+    if (document.getElementById('cwWidget')?.classList.contains('cw-pip')) cwRestoreFromPip();
+  });
+
+  /* ── Gift Bottom Sheet ── */
+  const GIFTS = [
+    { name: 'Chocolate', price: 200,  img: 'https://www.figma.com/api/mcp/asset/bedea709-1957-4499-985a-9c2a53bb880d.png' },
+    { name: 'Muffin',    price: 300,  img: 'https://www.figma.com/api/mcp/asset/05a0415b-85b2-4124-a129-b67e17ad10b0.png' },
+    { name: 'Smoothie',  price: 400,  img: 'https://www.figma.com/api/mcp/asset/f529681f-115d-4629-96d9-0d9b78031bbd.png' },
+    { name: 'Macaron',   price: 500,  img: 'https://www.figma.com/api/mcp/asset/351c6f83-8c68-48cb-8790-c5d33bcc1519.png' },
+    { name: 'Tulip',     price: 900,  img: 'https://www.figma.com/api/mcp/asset/94ad1a38-1301-44e9-ad77-faee34766d06.png' },
+    { name: 'Berry Tart',price: 1800, img: 'https://www.figma.com/api/mcp/asset/7e9b055a-70c4-4418-86b6-a03a7fc4272e.png' },
+    { name: 'Heart',     price: 1800, img: 'https://www.figma.com/api/mcp/asset/a25a4dab-454b-4fa3-8403-351c3241f9b4.png' },
+    { name: 'Juice',     price: 2500, img: 'https://www.figma.com/api/mcp/asset/6857079e-1822-4aea-8332-7ff0815537fa.png' },
+  ];
+  const COIN_IMG = 'https://www.figma.com/api/mcp/asset/a78ad329-2b66-4634-9df7-aab35538ba4c.png';
+  const NAVBAR_ICON_DISCOVER_INACTIVE = 'https://www.figma.com/api/mcp/asset/96eb8c72-440d-4a4b-87f3-afa60ec28b39.svg';
+  const NAVBAR_ICON_CHAT_ACTIVE = 'https://www.figma.com/api/mcp/asset/f75d10e3-2bcf-4c7a-9c83-d53eb8867f38.svg';
+
+  function cwRenderGiftGrid() {
+    const grid = document.getElementById('cwGiftGrid');
+    if (!grid) return;
+    grid.innerHTML = GIFTS.map((g, i) => `
+      <div class="cw-gift-item" data-idx="${i}" onclick="cwSelectGift(${i})">
+        <div class="cw-gift-item__img-wrap"><img src="${g.img}" alt="${esc(g.name)}"></div>
+        <div class="cw-gift-item__meta">
+          <span class="cw-gift-item__name">${esc(g.name)}</span>
+          <span class="cw-gift-item__price"><img class="cw-gift-item__coin" src="${COIN_IMG}" alt=""><span>${g.price}</span></span>
+        </div>
+        <button class="cw-gift-item__send" onclick="event.stopPropagation();cwSendGift(${i})">Kirim</button>
+      </div>`).join('');
+  }
+
+  function cwSelectGift(idx) {
+    document.querySelectorAll('.cw-gift-item').forEach((el, i) => {
+      el.classList.toggle('cw-gift-item--selected', i === idx);
+    });
+  }
+
+  function cwSendGift(idx) {
+    const g = GIFTS[idx];
+    cwAddChatMsg({ from: 'me', gift: g });
+    cwAddDetailGiftMsg(g);
+    cwCloseGiftSheet();
+  }
+
+  function cwAddDetailGiftMsg(g) {
+    const msgs = document.getElementById('cwChatDetailMsgs');
+    if (!msgs || cw.chatDetail.classList.contains('hidden')) return;
+    const div = document.createElement('div');
+    div.className = 'cw-chat-detail__msg--me';
+    div.innerHTML = `<div class="cw-chat-detail__bubble--me" style="display:flex;align-items:center;gap:6px">
+      <img src="${esc(g.img)}" style="width:20px;height:20px;object-fit:contain;flex-shrink:0" alt="${esc(g.name)}">
+      <span>Mengirim ${esc(g.name)}</span>
+      <img src="${COIN_IMG}" style="width:14px;height:14px;object-fit:contain;flex-shrink:0" alt="">
+      <span>${g.price}</span>
+    </div>`;
+    msgs.appendChild(div);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+
+  function cwOpenGiftSheet() {
+    const sheet = document.getElementById('cwGiftSheet');
+    const hdr = document.getElementById('cwGiftHeaderText');
+    if (hdr && cwState.selectedTalent) {
+      hdr.textContent = `Beri hadiah kepada ${cwState.selectedTalent.name} untuk mendapatkan perhatiannya`;
+    }
+    cwRenderGiftGrid();
+    sheet.classList.remove('hidden');
+  }
+
+  function cwCloseGiftSheet() {
+    document.getElementById('cwGiftSheet').classList.add('hidden');
+  }
+
+  document.getElementById('cwBtnGift').addEventListener('click', cwOpenGiftSheet);
+  document.querySelector('.cw-chat-detail__gift-btn').addEventListener('click', cwOpenGiftSheet);
+  document.getElementById('cwGiftSheet').addEventListener('click', e => {
+    if (!e.target.closest('.cw-gift-sheet__panel')) cwCloseGiftSheet();
+  });
+
+  renderMiniAvatars();
+  renderTalents();
+  renderTicker();
+  cwShowView('discover');
+
+  const discGrid = document.getElementById('cwDiscGrid');
+  function updateGridMask() {
+    const atTop = discGrid.scrollTop <= 10;
+    const atBottom = discGrid.scrollTop + discGrid.clientHeight >= discGrid.scrollHeight - 10;
+    discGrid.classList.toggle('cw-disc-grid--scrolled-top', !atTop);
+    discGrid.classList.toggle('cw-disc-grid--has-bottom', !atBottom);
+  }
+  discGrid.addEventListener('scroll', updateGridMask);
+  updateGridMask();
+
+  // ── Chat screen ──
+  const CHAT_DUMMY = [
+    { talentId: 1,  time: '12:38',   preview: 'Haii, kapan mau video call lagi? 😊',       unread: 2, online: true  },
+    { talentId: 2,  time: '11:55',   preview: 'Makasih hadiahnya ya, kamu baik banget!',    unread: 0, online: true  },
+    { talentId: 3,  time: '10:20',   preview: 'Aku lagi online nih, mau ngobrol? 💜',       unread: 1, online: false },
+    { talentId: 5,  time: 'Kemarin', preview: 'Sampai ketemu lagi ya!',                    unread: 0, online: true  },
+    { talentId: 6,  time: 'Kemarin', preview: 'Jangan lupa top up dulu kalo mau call 😄', unread: 3, online: false },
+    { talentId: 8,  time: 'Sen',     preview: 'Kamu udah main slot tadi? Menang? 🎰',       unread: 0, online: true  },
+    { talentId: 10, time: 'Min',     preview: 'Thanks udah call, semoga menang terus! 🙏',  unread: 0, online: false },
+  ];
+
+  function renderChatList() {
+    const list = document.getElementById('cwChatList');
+    if (!list) return;
+    list.innerHTML = CHAT_DUMMY.map(item => {
+      const t = TALENTS.find(x => x.id === item.talentId);
+      if (!t) return '';
+      return `<div class="cw-chat-item">
+        <div class="cw-chat-item__avatar-wrap">
+          <img class="cw-chat-item__avatar" src="${esc(t.photo)}" alt="${esc(t.name)}">
+          ${item.online ? `<img class="cw-chat-item__dot" src="assets/dot-online.svg" alt="">` : ''}
+        </div>
+        <div class="cw-chat-item__info">
+          <div class="cw-chat-item__row1">
+            <span class="cw-chat-item__name">${esc(t.name)}</span>
+            <span class="cw-chat-item__time">${esc(item.time)}</span>
+          </div>
+          <div class="cw-chat-item__row2">
+            <span class="cw-chat-item__preview">${esc(item.preview)}</span>
+            ${item.unread ? `<span class="cw-chat-item__badge">${item.unread}</span>` : ''}
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+  renderChatList();
+
+  const chatList = document.getElementById('cwChatList');
+  function updateChatMask() {
+    if (!chatList) return;
+    const atTop = chatList.scrollTop <= 10;
+    const atBottom = chatList.scrollTop + chatList.clientHeight >= chatList.scrollHeight - 10;
+    chatList.classList.toggle('cw-chat__list--scrolled-top', !atTop);
+    chatList.classList.toggle('cw-chat__list--has-bottom', !atBottom);
+  }
+  if (chatList) { chatList.addEventListener('scroll', updateChatMask); updateChatMask(); }
+
+  document.getElementById('cwTabDiscover').addEventListener('click', () => cwShowView('discover'));
+  document.getElementById('cwTabChat').addEventListener('click', () => cwShowView('chat'));
+
+  document.getElementById('cwChatDetailBack').addEventListener('click', () => cwShowView('chat'));
+
+  document.querySelector('.cw-chat-detail__subhdr-avatar-wrap').addEventListener('click', () => {
+    if (cwActiveTalent) cwOpenProfileSheet(cwActiveTalent);
+  });
+
+  document.getElementById('cwProfileSheetBackdrop').addEventListener('click', cwCloseProfileSheet);
+
+  document.getElementById('cwProfileSheetBtnCall').addEventListener('click', () => {
+    cwCloseProfileSheet();
+    if (cwActiveTalent) cwOpenConfirm(cwActiveTalent);
+  });
+
+  document.getElementById('cwProfileSheetBtnMsg').addEventListener('click', () => {
+    cwCloseProfileSheet();
+    if (cwActiveTalent) cwOpenChatDetail(cwActiveTalent);
+  });
+
+  // ── Chat Detail ──
+  const CHAT_DETAIL_MSGS = [
+    { from: 'me',     text: 'Haii, masih online nih?' },
+    { from: 'talent', text: 'Hai! Iya lagi online, ada yang bisa aku bantu? 😊' },
+    { time: '12:38' },
+    { from: 'me',     text: 'Mau ngobrol dikit boleh?\nLagi gabut nih hehe' },
+    { from: 'talent', text: 'Boleh banget! Yuk chat dulu\nSebelum video call 💜' },
+    { from: 'me',     text: 'Boleh dong, tadi lumayan menang di Gates of Olympus!' },
+    { time: '12:40' },
+    { from: 'talent', text: 'Wah selamat ya! Semoga makin banyak menangnya 🎰' },
+    { from: 'me',     text: 'Makasih! Kapan mau video call bareng?' },
+    { from: 'talent', text: 'Kapan aja siap kok!\nKamu tinggal pencet mulai panggilan ya 😄' },
+    { time: '12:42' },
+  ];
+
+  let cwActiveTalent = null;
+
+  function cwOpenProfileSheet(talent) {
+    cwActiveTalent = talent;
+    const sheet    = document.getElementById('cwProfileSheet');
+    const avatar   = document.getElementById('cwProfileSheetAvatar');
+    const name     = document.getElementById('cwProfileSheetName');
+    const username = document.getElementById('cwProfileSheetUsername');
+    const age      = document.getElementById('cwProfileSheetAge');
+    if (!sheet) return;
+    const m = TALENT_META[talent.id] || {};
+    if (avatar) { avatar.src = talent.photo; avatar.alt = talent.name; }
+    if (name)     name.textContent = talent.name;
+    if (username) username.textContent = m.username || '';
+    if (age)      age.textContent = m.age ? m.age : '';
+    sheet.classList.remove('hidden');
+  }
+
+  function cwCloseProfileSheet() {
+    const sheet = document.getElementById('cwProfileSheet');
+    if (sheet) sheet.classList.add('hidden');
+  }
+
+  function cwOpenChatDetail(talent) {
+    cwActiveTalent = talent;
+    const hdrAvatar = document.getElementById('cwChatDetailHdrAvatar');
+    const hdrName   = document.getElementById('cwChatDetailHdrName');
+    const hdrDot    = document.getElementById('cwChatDetailHdrDot');
+    const msgs      = document.getElementById('cwChatDetailMsgs');
+    if (hdrAvatar) { hdrAvatar.src = talent.photo; hdrAvatar.alt = talent.name; }
+    if (hdrName)   hdrName.textContent = talent.name;
+    if (hdrDot)    hdrDot.style.display = talent.status === 'online' ? '' : 'none';
+    if (msgs) {
+      msgs.innerHTML = CHAT_DETAIL_MSGS.map(m => {
+        if (m.time) return `<div class="cw-chat-detail__time">${esc(m.time)}</div>`;
+        if (m.from === 'me') return `<div class="cw-chat-detail__msg--me"><div class="cw-chat-detail__bubble--me">${esc(m.text).replace(/\n/g,'<br>')}</div></div>`;
+        return `<div class="cw-chat-detail__msg--them">
+          <div class="cw-chat-detail__msg-avatar-wrap">
+            <img class="cw-chat-detail__msg-avatar" src="${esc(talent.photo)}" alt="">
+            ${talent.status === 'online' ? `<img class="cw-chat-detail__msg-dot" src="assets/dot-online.svg" alt="">` : ''}
+          </div>
+          <div class="cw-chat-detail__bubble--them">${esc(m.text).replace(/\n/g,'<br>')}</div>
+        </div>`;
+      }).join('');
+      msgs.scrollTop = msgs.scrollHeight;
+    }
+    cwShowView('chat-detail');
+  }
+
+
+  document.getElementById('cwChatList').addEventListener('click', e => {
+    const item = e.target.closest('.cw-chat-item');
+    if (!item) return;
+    const idx  = Array.from(document.getElementById('cwChatList').children).indexOf(item);
+    const talentId = CHAT_DUMMY[idx]?.talentId;
+    const talent   = TALENTS.find(t => t.id === talentId);
+    if (talent) cwOpenChatDetail(talent);
+  });
+
+  // ── Profile screen ──
+  const TALENT_META = {
+    1:  { username: '@alya_p',    age: 22 },
+    2:  { username: '@nadia_s',   age: 24 },
+    3:  { username: '@citra_m',   age: 25 },
+    4:  { username: '@anisa_d',   age: 21 },
+    5:  { username: '@rania_o',   age: 23 },
+    6:  { username: '@salsa_n',   age: 22 },
+    7:  { username: '@dinda_a',   age: 20 },
+    8:  { username: '@keisya_a',  age: 24 },
+    9:  { username: '@fira_n',    age: 21 },
+    10: { username: '@tiara_s',   age: 23 },
+  };
+
+  // Wire avatar clicks on chat list
+  document.getElementById('cwChatList').addEventListener('click', e => {
+    const avatarWrap = e.target.closest('.cw-chat-item__avatar-wrap');
+    if (!avatarWrap) return;
+    e.stopPropagation();
+    const item = avatarWrap.closest('.cw-chat-item');
+    const idx  = Array.from(document.getElementById('cwChatList').children).indexOf(item);
+    const talentId = CHAT_DUMMY[idx]?.talentId;
+    const talent   = TALENTS.find(t => t.id === talentId);
+    if (talent) cwOpenProfileSheet(talent);
+  });
+
+
+  // Snake border animation — drives --sa CSS variable on widget
+  (function() {
+    const w = document.getElementById('cwWidget');
+    let angle = 0;
+    function tick() {
+      angle = (angle + 1.8) % 360;
+      w.style.setProperty('--sa', angle + 'deg');
+      requestAnimationFrame(tick);
+    }
+    tick();
+  })();
+</script>
+</body>
+</html>
